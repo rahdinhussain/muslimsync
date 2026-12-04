@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Die Gebetsrichtung wird anhand deines Standorts auf dem Gerät berechnet. Wählst du den Standort für die Gebetszeiten, werden ungefähre Koordinaten an AlAdhan übermittelt.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Die Gebetsrichtung wird anhand deines Standorts auf dem Gerät berechnet. Wählst du den Standort für die Gebetszeiten, werden ungefähre Koordinaten an AlAdhan übermittelt."
+  }
+}

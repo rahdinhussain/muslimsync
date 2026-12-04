@@ -7,7 +7,7 @@ import { useAppLocale } from '../context/LocaleContext';
 import i18n, { LANGUAGES } from '../i18n';
 
 export default function LanguageScreen({ navigation, onboarding = false }) {
-  const { locale, isRTL, chooseLanguage } = useAppLocale();
+  const { locale, chooseLanguage } = useAppLocale();
   const { colors } = useTheme();
   const [selected, setSelected] = useState(locale);
   const [saving, setSaving] = useState(false);
@@ -43,10 +43,12 @@ export default function LanguageScreen({ navigation, onboarding = false }) {
         <Text style={[styles.description, { color: colors.textSecondary }]}>{t('language.description')}</Text>
         <View accessibilityRole="radiogroup" style={styles.options}>
           {LANGUAGES.map((language) => (
-            <TouchableOpacity key={language.code} accessibilityRole="radio" accessibilityState={{ selected: selected === language.code, disabled: saving }} accessibilityLabel={`${language.nativeName}, ${language.name}`} disabled={saving} onPress={() => setSelected(language.code)} style={[styles.option, { backgroundColor: colors.card, borderColor: selected === language.code ? colors.text : colors.border }]}>
+            <TouchableOpacity key={language.code} accessibilityRole="radio" accessibilityState={{ selected: selected === language.code, disabled: saving }} accessibilityLabel={language.name === language.nativeName ? language.name : `${language.name}, ${language.nativeName}`} disabled={saving} onPress={() => setSelected(language.code)} style={[styles.option, { backgroundColor: colors.card, borderColor: selected === language.code ? colors.text : colors.border }]}>
               <View style={styles.optionName}>
-                <Text style={[styles.nativeName, { color: colors.text, writingDirection: language.direction }]}>{language.nativeName}</Text>
-                <Text style={{ color: colors.textSecondary }}>{language.name}</Text>
+                <Text style={[styles.languageName, { color: colors.text, writingDirection: 'ltr' }]}>{language.name}</Text>
+                {language.nativeName !== language.name && (
+                  <Text style={{ color: colors.textSecondary, writingDirection: language.direction }}>{language.nativeName}</Text>
+                )}
               </View>
               <Ionicons name={selected === language.code ? 'radio-button-on' : 'radio-button-off'} size={25} color={colors.text} />
             </TouchableOpacity>
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '700', textAlign: 'center', marginBottom: 12 },
   description: { fontSize: 16, textAlign: 'center', lineHeight: 24 }, options: { gap: 12, marginVertical: 24 },
   option: { padding: 18, borderWidth: 1.5, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  optionName: { flex: 1 }, nativeName: { fontSize: 23, lineHeight: 34, fontWeight: '600' },
+  optionName: { flex: 1 }, languageName: { fontSize: 23, lineHeight: 34, fontWeight: '600' },
   note: { fontSize: 13, textAlign: 'center', lineHeight: 20, marginTop: 12 },
   save: { minHeight: 54, borderRadius: 14, padding: 16, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
   saveText: { fontSize: 18, fontWeight: '600' }, error: { color: '#b42318', textAlign: 'center', marginTop: 16 },

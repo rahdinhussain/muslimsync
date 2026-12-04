@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 
 // Run the actual locale provider/storage modules with only native I/O replaced.
 // This exercises persistence and startup transitions without an iOS simulator.
-function fixture(initial = {}, deviceLanguage = 'en-CA', supabase = {}) {
+function fixture(initial = {}, deviceLanguage = 'en-CA', supabase = {}, nativeMocks = {}) {
   const storage = new Map(Object.entries(initial));
   const i18n = createInstance();
   const cache = new Map();
@@ -32,6 +32,7 @@ function fixture(initial = {}, deviceLanguage = 'en-CA', supabase = {}) {
     'expo-localization': { getLocales: () => [{ languageTag: deviceLanguage }] },
     'expo-file-system/legacy': { documentDirectory: 'file:///test/' },
     '../lib/supabase': { supabase },
+    ...nativeMocks,
   };
   function load(file) {
     file = path.resolve(file);
@@ -111,7 +112,7 @@ test('failed storage write keeps the picker and the previous language', async ()
 });
 
 test('invalid saved language and unsupported device language fall back safely', async () => {
-  const f = fixture({ '@muslim_sync_language_v1': '<script>' }, 'de-DE');
+  const f = fixture({ '@muslim_sync_language_v1': '<script>' }, 'sv-SE');
   const app = await mountLocale(f);
   assert.equal(app.state().locale, 'en');
   assert.equal(app.state().needsChoice, true);
@@ -216,7 +217,12 @@ test('each new language works on first launch, after a restart, and for offline 
     id: ['id-ID', 'Pengaturan', 'id.indonesian'],
     ru: ['ru-RU', 'Настройки', 'ru.kuliev'],
     tr: ['tr-TR', 'Ayarlar', 'tr.diyanet'],
+    zh: ['zh-Hans-CN', '设置'], tl: ['fil-PH', 'Mga setting'], ps: ['ps-AF', 'امستنې'],
+    ko: ['ko-KR', '설정'], ja: ['ja-JP', '設定'], es: ['es-MX', 'Ajustes'],
+    pt: ['pt-BR', 'Definições'], fr: ['fr-CA', 'Paramètres'], de: ['de-DE', 'Einstellungen'],
   };
+  const names = require('../i18n/languages.json').languages.map(language => language.name);
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')));
   const config = require('../app.json').expo;
   const nativeLocales = config.plugins.find(plugin => Array.isArray(plugin) && plugin[0] === 'expo-localization')[1].supportedLocales;
   for (const [locale, [region, settings, edition]] of Object.entries(options)) {
@@ -228,8 +234,11 @@ test('each new language works on first launch, after a restart, and for offline 
     assert.notEqual(f.i18n.t('directory.choose'), 'Choose your home country to see local mosques.');
     await act(async () => app.state().chooseLanguage(locale));
     const quran = f.load(root + '/src/utils/quranStorage.js');
-    assert.equal(await quran.getSelectedTranslation(), edition);
-    assert.ok(quran.TRANSLATIONS.some(t => t.id === edition));
+    if (edition) {
+      assert.equal(await quran.getSelectedTranslation(), edition);
+      assert.ok(quran.TRANSLATIONS.some(t => t.id === edition));
+    }
+    assert.equal(app.state().isRTL, locale === 'ps');
     assert.ok(config.ios.infoPlist.CFBundleLocalizations.includes(locale));
     assert.ok(nativeLocales.android.includes(locale) && nativeLocales.ios.includes(locale));
     assert.ok(require('..' + config.locales[locale].slice(1)).ios.NSLocationWhenInUseUsageDescription);
@@ -240,4 +249,35 @@ test('each new language works on first launch, after a restart, and for offline 
     assert.equal(restarted.state().needsChoice, false);
     await restarted.unmount();
   }
+});
+
+test('onboarding and Settings display the same alphabetical options and preview Pashto before saving', async () => {
+  const { languages } = require('../i18n/languages.json');
+  const expected = [...languages].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const selected = [];
+  const pops = [];
+  const f = fixture({}, 'en', {}, {
+    'react-native': {
+      View: 'View', Text: 'Text', ScrollView: 'ScrollView', TouchableOpacity: 'Button',
+      ActivityIndicator: 'Spinner', StyleSheet: { create: styles => styles },
+    },
+    'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
+    '@expo/vector-icons': { Ionicons: 'Icon' },
+    '../hooks/useTheme': { useTheme: () => ({colors: {}}) },
+    '../context/LocaleContext': { useAppLocale: () => ({locale: 'en', chooseLanguage: async code => selected.push(code)}) },
+  });
+  const Screen = f.load(root + '/src/screens/LanguageScreen.js').default;
+  for (const onboarding of [true, false]) {
+    let tree;
+    await act(async () => { tree = create(React.createElement(Screen, {onboarding, navigation: {goBack: () => pops.push(true)}})); });
+    const radios = tree.root.findAllByType('Button').filter(button => button.props.accessibilityRole === 'radio');
+    assert.deepEqual(radios.map(button => button.findAllByType('Text')[0].children[0]), expected.map(language => language.name));
+    await act(async () => radios[expected.findIndex(language => language.code === 'ps')].props.onPress());
+    assert.equal(tree.root.findByType('SafeAreaView').props.style.at(-1).direction, 'rtl');
+    assert.equal(tree.root.findByProps({accessibilityRole: 'header'}).children[0], 'خپله ژبه وټاکئ');
+    await act(async () => tree.root.findAllByType('Button').at(-1).props.onPress());
+    await act(async () => tree.unmount());
+  }
+  assert.deepEqual(selected, ['ps', 'ps']);
+  assert.equal(pops.length, 1);
 });

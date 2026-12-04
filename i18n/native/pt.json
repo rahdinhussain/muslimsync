@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "A direção da qibla é calculada no seu dispositivo com base na localização. Se escolher usá-la para os horários de oração, são enviadas coordenadas aproximadas ao AlAdhan.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "A direção da qibla é calculada no seu dispositivo com base na localização. Se escolher usá-la para os horários de oração, são enviadas coordenadas aproximadas ao AlAdhan."
+  }
+}

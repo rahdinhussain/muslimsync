@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "La direction de la qibla est calculée sur votre appareil à partir de votre position. Si vous choisissez d’utiliser la position pour les horaires de prière, des coordonnées approximatives sont envoyées à AlAdhan.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "La direction de la qibla est calculée sur votre appareil à partir de votre position. Si vous choisissez d’utiliser la position pour les horaires de prière, des coordonnées approximatives sont envoyées à AlAdhan."
+  }
+}

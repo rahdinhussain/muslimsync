@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "保存",
+    "cancel": "取消",
+    "close": "关闭",
+    "continue": "继续",
+    "back": "返回",
+    "select": "选择",
+    "search": "搜索",
+    "retry": "重试",
+    "refresh": "刷新",
+    "done": "完成",
+    "download": "下载",
+    "delete": "删除",
+    "clear": "清除",
+    "reset": "重置",
+    "confirm": "确认",
+    "open": "打开",
+    "more": "更多",
+    "view": "查看",
+    "edit": "编辑",
+    "add": "添加",
+    "remove": "移除"
+  },
+  "navigation": {
+    "home": "首页",
+    "quran": "古兰经",
+    "dhikr": "记念真主",
+    "duas": "祈祷词",
+    "mosques": "清真寺",
+    "settings": "设置",
+    "about": "关于",
+    "help": "帮助与支持",
+    "contact": "联系我们",
+    "dashboard": "管理面板"
+  },
+  "language": {
+    "title": "语言",
+    "choose": "选择语言",
+    "description": "选择 Muslim Sync 的界面语言。",
+    "changeLater": "稍后可以在设置中更改。",
+    "savedOnDevice": "你的选择将保存在此设备上。",
+    "recommended": "推荐",
+    "current": "当前语言",
+    "saveError": "无法保存语言，请重试。",
+    "contentIndependent": "古兰经译本和礼拜地点可以单独设置。",
+    "switchLabel": "切换语言",
+    "loading": "正在准备语言…"
+  },
+  "prayers": {
+    "fajr": "晨礼",
+    "sunrise": "日出",
+    "dhuhr": "晌礼",
+    "asr": "晡礼",
+    "maghrib": "昏礼",
+    "isha": "宵礼",
+    "jumuah": "主麻拜",
+    "athan": "宣礼",
+    "iqama": "成拜词",
+    "nextPrayer": "下一次礼拜",
+    "today": "今天"
+  },
+  "status": {
+    "loading": "正在加载…",
+    "error": "出了点问题",
+    "noResults": "未找到结果",
+    "offline": "离线",
+    "saving": "正在保存…",
+    "saved": "已保存",
+    "unknown": "未知"
+  },
+  "settings": {
+    "language": "语言",
+    "theme": "外观",
+    "location": "位置",
+    "prayerCalculation": "礼拜时间计算",
+    "about": "关于 Muslim Sync",
+    "help": "帮助与支持"
+  },
+  "quran": {
+    "arabic": "阿拉伯语",
+    "translation": "翻译",
+    "transliteration": "音译",
+    "reciter": "诵经者",
+    "translationUnavailable": "暂无{{language}}译本，现显示原文。",
+    "translationLanguage": "译文语言：{{language}}",
+    "translationEdition": "译本"
+  }
+}

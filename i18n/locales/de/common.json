@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "select": "Auswählen",
+    "search": "Suchen",
+    "retry": "Erneut versuchen",
+    "refresh": "Aktualisieren",
+    "done": "Fertig",
+    "download": "Herunterladen",
+    "delete": "Löschen",
+    "clear": "Leeren",
+    "reset": "Zurücksetzen",
+    "confirm": "Bestätigen",
+    "open": "Öffnen",
+    "more": "Mehr",
+    "view": "Ansehen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "remove": "Entfernen"
+  },
+  "navigation": {
+    "home": "Startseite",
+    "quran": "Koran",
+    "dhikr": "Dhikr",
+    "duas": "Bittgebete",
+    "mosques": "Moscheen",
+    "settings": "Einstellungen",
+    "about": "Über die App",
+    "help": "Hilfe und Support",
+    "contact": "Kontakt",
+    "dashboard": "Übersicht"
+  },
+  "language": {
+    "title": "Sprache",
+    "choose": "Sprache auswählen",
+    "description": "Wähle die Sprache für Muslim Sync.",
+    "changeLater": "Du kannst das später in den Einstellungen ändern.",
+    "savedOnDevice": "Deine Auswahl wird auf diesem Gerät gespeichert.",
+    "recommended": "Empfohlen",
+    "current": "Aktuelle Sprache",
+    "saveError": "Die Sprache konnte nicht gespeichert werden. Versuche es erneut.",
+    "contentIndependent": "Die Koranübersetzung und der Gebetsort werden separat eingestellt.",
+    "switchLabel": "Sprache ändern",
+    "loading": "Sprache wird geladen …"
+  },
+  "prayers": {
+    "fajr": "Fadschr",
+    "sunrise": "Sonnenaufgang",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Ischā",
+    "jumuah": "Freitagsgebet",
+    "athan": "Adhan",
+    "iqama": "Iqama",
+    "nextPrayer": "Nächstes Gebet",
+    "today": "Heute"
+  },
+  "status": {
+    "loading": "Wird geladen …",
+    "error": "Ein Fehler ist aufgetreten",
+    "noResults": "Keine Ergebnisse gefunden",
+    "offline": "Offline",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert",
+    "unknown": "Unbekannt"
+  },
+  "settings": {
+    "language": "Sprache",
+    "theme": "Darstellung",
+    "location": "Standort",
+    "prayerCalculation": "Berechnung der Gebetszeiten",
+    "about": "Über Muslim Sync",
+    "help": "Hilfe und Support"
+  },
+  "quran": {
+    "arabic": "Arabisch",
+    "translation": "Übersetzung",
+    "transliteration": "Umschrift",
+    "reciter": "Rezitator",
+    "translationUnavailable": "Für {{language}} ist keine Übersetzung verfügbar. Der Originaltext wird angezeigt.",
+    "translationLanguage": "Sprache der Übersetzung: {{language}}",
+    "translationEdition": "Übersetzungsausgabe"
+  }
+}

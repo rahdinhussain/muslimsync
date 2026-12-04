@@ -1,31 +1,24 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import '@formatjs/intl-pluralrules/polyfill.js';
-import '@formatjs/intl-pluralrules/locale-data/en.js';
-import '@formatjs/intl-pluralrules/locale-data/bn.js';
 import '@formatjs/intl-pluralrules/locale-data/ar.js';
-import '@formatjs/intl-pluralrules/locale-data/ur.js';
+import '@formatjs/intl-pluralrules/locale-data/bn.js';
+import '@formatjs/intl-pluralrules/locale-data/zh.js';
+import '@formatjs/intl-pluralrules/locale-data/en.js';
+import '@formatjs/intl-pluralrules/locale-data/fr.js';
+import '@formatjs/intl-pluralrules/locale-data/de.js';
 import '@formatjs/intl-pluralrules/locale-data/hi.js';
 import '@formatjs/intl-pluralrules/locale-data/id.js';
+import '@formatjs/intl-pluralrules/locale-data/ja.js';
+import '@formatjs/intl-pluralrules/locale-data/ko.js';
+import '@formatjs/intl-pluralrules/locale-data/ps.js';
+import '@formatjs/intl-pluralrules/locale-data/pt.js';
 import '@formatjs/intl-pluralrules/locale-data/ru.js';
+import '@formatjs/intl-pluralrules/locale-data/es.js';
+import '@formatjs/intl-pluralrules/locale-data/fil.js';
 import '@formatjs/intl-pluralrules/locale-data/tr.js';
+import '@formatjs/intl-pluralrules/locale-data/ur.js';
 import registry from '../../i18n/languages.json';
-import enCommon from '../../i18n/locales/en/common.json';
-import bnCommon from '../../i18n/locales/bn/common.json';
-import arCommon from '../../i18n/locales/ar/common.json';
-import urCommon from '../../i18n/locales/ur/common.json';
-import hiCommon from '../../i18n/locales/hi/common.json';
-import idCommon from '../../i18n/locales/id/common.json';
-import ruCommon from '../../i18n/locales/ru/common.json';
-import trCommon from '../../i18n/locales/tr/common.json';
-import enMobile from '../../i18n/locales/en/mobile.json';
-import bnMobile from '../../i18n/locales/bn/mobile.json';
-import arMobile from '../../i18n/locales/ar/mobile.json';
-import urMobile from '../../i18n/locales/ur/mobile.json';
-import hiMobile from '../../i18n/locales/hi/mobile.json';
-import idMobile from '../../i18n/locales/id/mobile.json';
-import ruMobile from '../../i18n/locales/ru/mobile.json';
-import trMobile from '../../i18n/locales/tr/mobile.json';
 
 export const LANGUAGES = registry.languages;
 export const DEFAULT_LOCALE = registry.defaultLocale;
@@ -34,6 +27,7 @@ export const getLanguage = (locale) => LANGUAGES.find((language) => language.cod
 export const normalizeLocale = (locale) => {
   if (typeof locale !== 'string') return null;
   const code = locale.trim().toLowerCase().split(/[-_]/)[0];
+  if (code === 'fil') return 'tl';
   return getLanguage(code) ? code : null;
 };
 
@@ -41,14 +35,23 @@ export const normalizeLocale = (locale) => {
 // No network service or account is needed to choose or display a language.
 i18next.use(initReactI18next).init({
   resources: {
-    en: { common: enCommon, mobile: enMobile },
-    bn: { common: bnCommon, mobile: bnMobile },
-    ar: { common: arCommon, mobile: arMobile },
-    ur: { common: urCommon, mobile: urMobile },
-    hi: { common: hiCommon, mobile: hiMobile },
-    id: { common: idCommon, mobile: idMobile },
-    ru: { common: ruCommon, mobile: ruMobile },
-    tr: { common: trCommon, mobile: trMobile },
+    ar: { common: require('../../i18n/locales/ar/common.json'), mobile: require('../../i18n/locales/ar/mobile.json') },
+    bn: { common: require('../../i18n/locales/bn/common.json'), mobile: require('../../i18n/locales/bn/mobile.json') },
+    zh: { common: require('../../i18n/locales/zh/common.json'), mobile: require('../../i18n/locales/zh/mobile.json') },
+    en: { common: require('../../i18n/locales/en/common.json'), mobile: require('../../i18n/locales/en/mobile.json') },
+    fr: { common: require('../../i18n/locales/fr/common.json'), mobile: require('../../i18n/locales/fr/mobile.json') },
+    de: { common: require('../../i18n/locales/de/common.json'), mobile: require('../../i18n/locales/de/mobile.json') },
+    hi: { common: require('../../i18n/locales/hi/common.json'), mobile: require('../../i18n/locales/hi/mobile.json') },
+    id: { common: require('../../i18n/locales/id/common.json'), mobile: require('../../i18n/locales/id/mobile.json') },
+    ja: { common: require('../../i18n/locales/ja/common.json'), mobile: require('../../i18n/locales/ja/mobile.json') },
+    ko: { common: require('../../i18n/locales/ko/common.json'), mobile: require('../../i18n/locales/ko/mobile.json') },
+    ps: { common: require('../../i18n/locales/ps/common.json'), mobile: require('../../i18n/locales/ps/mobile.json') },
+    pt: { common: require('../../i18n/locales/pt/common.json'), mobile: require('../../i18n/locales/pt/mobile.json') },
+    ru: { common: require('../../i18n/locales/ru/common.json'), mobile: require('../../i18n/locales/ru/mobile.json') },
+    es: { common: require('../../i18n/locales/es/common.json'), mobile: require('../../i18n/locales/es/mobile.json') },
+    tl: { common: require('../../i18n/locales/tl/common.json'), mobile: require('../../i18n/locales/tl/mobile.json') },
+    tr: { common: require('../../i18n/locales/tr/common.json'), mobile: require('../../i18n/locales/tr/mobile.json') },
+    ur: { common: require('../../i18n/locales/ur/common.json'), mobile: require('../../i18n/locales/ur/mobile.json') },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,

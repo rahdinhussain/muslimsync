@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "设备会在本地使用位置信息确定礼拜朝向。若选择使用位置计算礼拜时间，系统会向 AlAdhan 发送大致坐标。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "设备会在本地使用位置信息确定礼拜朝向。若选择使用位置计算礼拜时间，系统会向 AlAdhan 发送大致坐标。"
+  }
+}

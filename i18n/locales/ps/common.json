@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "خوندي کړئ",
+    "cancel": "لغوه کړئ",
+    "close": "وتړئ",
+    "continue": "دوام ورکړئ",
+    "back": "شاته",
+    "select": "وټاکئ",
+    "search": "ولټوئ",
+    "retry": "بیا هڅه وکړئ",
+    "refresh": "تازه کړئ",
+    "done": "بشپړ شو",
+    "download": "ښکته کړئ",
+    "delete": "ړنګ کړئ",
+    "clear": "پاک کړئ",
+    "reset": "بیا تنظیم کړئ",
+    "confirm": "تایید کړئ",
+    "open": "پرانیزئ",
+    "more": "نور",
+    "view": "وګورئ",
+    "edit": "سمون وکړئ",
+    "add": "زیات کړئ",
+    "remove": "لرې کړئ"
+  },
+  "navigation": {
+    "home": "کورپاڼه",
+    "quran": "قرآن کریم",
+    "dhikr": "ذکر",
+    "duas": "دعاګانې",
+    "mosques": "جوماتونه",
+    "settings": "امستنې",
+    "about": "په اړه",
+    "help": "مرسته او ملاتړ",
+    "contact": "اړیکه",
+    "dashboard": "د مدیریت پاڼه"
+  },
+  "language": {
+    "title": "ژبه",
+    "choose": "خپله ژبه وټاکئ",
+    "description": "د Muslim Sync لپاره ژبه وټاکئ.",
+    "changeLater": "دا وروسته په امستنو کې بدلولای شئ.",
+    "savedOnDevice": "ستاسو انتخاب په دې وسیله خوندي کېږي.",
+    "recommended": "وړاندیز شوې",
+    "current": "اوسنۍ ژبه",
+    "saveError": "ژبه خوندي نه شوه. بیا هڅه وکړئ.",
+    "contentIndependent": "د قرآن کریم ژباړه او د لمانځه ځای هر یو خپلې امستنې لري.",
+    "switchLabel": "ژبه بدله کړئ",
+    "loading": "ستاسو ژبه چمتو کېږي…"
+  },
+  "prayers": {
+    "fajr": "د سهار لمونځ",
+    "sunrise": "لمر ختل",
+    "dhuhr": "د ماسپښین لمونځ",
+    "asr": "د مازیګر لمونځ",
+    "maghrib": "د ماښام لمونځ",
+    "isha": "د ماخوستن لمونځ",
+    "jumuah": "د جمعې لمونځ",
+    "athan": "اذان",
+    "iqama": "اقامت",
+    "nextPrayer": "راتلونکی لمونځ",
+    "today": "نن"
+  },
+  "status": {
+    "loading": "بارېږي…",
+    "error": "ستونزه رامنځته شوه",
+    "noResults": "پایله ونه موندل شوه",
+    "offline": "له انټرنېټ پرته",
+    "saving": "خوندي کېږي…",
+    "saved": "خوندي شو",
+    "unknown": "نامعلوم"
+  },
+  "settings": {
+    "language": "ژبه",
+    "theme": "بڼه",
+    "location": "ځای",
+    "prayerCalculation": "د لمانځه د وختونو محاسبه",
+    "about": "د Muslim Sync په اړه",
+    "help": "مرسته او ملاتړ"
+  },
+  "quran": {
+    "arabic": "عربي",
+    "translation": "ژباړه",
+    "transliteration": "په بل لیکدود کې تلفظ",
+    "reciter": "قاري",
+    "translationUnavailable": "په {{language}} ژبه ژباړه نشته. اصلي متن ښودل کېږي.",
+    "translationLanguage": "د ژباړې ژبه: {{language}}",
+    "translationEdition": "د ژباړې نسخه"
+  }
+}

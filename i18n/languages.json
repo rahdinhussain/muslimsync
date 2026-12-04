@@ -1,13 +1,22 @@
 {
   "defaultLocale": "en",
   "languages": [
-    { "code": "en", "name": "English", "nativeName": "English", "direction": "ltr", "intlLocale": "en" },
-    { "code": "bn", "name": "Bangla", "nativeName": "বাংলা", "direction": "ltr", "intlLocale": "bn" },
     { "code": "ar", "name": "Arabic", "nativeName": "العربية", "direction": "rtl", "intlLocale": "ar" },
-    { "code": "ur", "name": "Urdu", "nativeName": "اردو", "direction": "rtl", "intlLocale": "ur" },
+    { "code": "bn", "name": "Bangla", "nativeName": "বাংলা", "direction": "ltr", "intlLocale": "bn" },
+    { "code": "zh", "name": "Chinese", "nativeName": "简体中文", "direction": "ltr", "intlLocale": "zh-Hans" },
+    { "code": "en", "name": "English", "nativeName": "English", "direction": "ltr", "intlLocale": "en" },
+    { "code": "fr", "name": "French", "nativeName": "Français", "direction": "ltr", "intlLocale": "fr" },
+    { "code": "de", "name": "German", "nativeName": "Deutsch", "direction": "ltr", "intlLocale": "de" },
     { "code": "hi", "name": "Hindi", "nativeName": "हिन्दी", "direction": "ltr", "intlLocale": "hi" },
     { "code": "id", "name": "Indonesian", "nativeName": "Bahasa Indonesia", "direction": "ltr", "intlLocale": "id" },
+    { "code": "ja", "name": "Japanese", "nativeName": "日本語", "direction": "ltr", "intlLocale": "ja" },
+    { "code": "ko", "name": "Korean", "nativeName": "한국어", "direction": "ltr", "intlLocale": "ko" },
+    { "code": "ps", "name": "Pashto", "nativeName": "پښتو", "direction": "rtl", "intlLocale": "ps" },
+    { "code": "pt", "name": "Portuguese", "nativeName": "Português", "direction": "ltr", "intlLocale": "pt" },
     { "code": "ru", "name": "Russian", "nativeName": "Русский", "direction": "ltr", "intlLocale": "ru" },
-    { "code": "tr", "name": "Turkish", "nativeName": "Türkçe", "direction": "ltr", "intlLocale": "tr" }
+    { "code": "es", "name": "Spanish", "nativeName": "Español", "direction": "ltr", "intlLocale": "es" },
+    { "code": "tl", "name": "Tagalog", "nativeName": "Tagalog", "direction": "ltr", "intlLocale": "fil" },
+    { "code": "tr", "name": "Turkish", "nativeName": "Türkçe", "direction": "ltr", "intlLocale": "tr" },
+    { "code": "ur", "name": "Urdu", "nativeName": "اردو", "direction": "rtl", "intlLocale": "ur" }
   ]
 }

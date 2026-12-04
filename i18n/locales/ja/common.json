@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "continue": "続ける",
+    "back": "戻る",
+    "select": "選択",
+    "search": "検索",
+    "retry": "もう一度試す",
+    "refresh": "更新",
+    "done": "完了",
+    "download": "ダウンロード",
+    "delete": "削除",
+    "clear": "クリア",
+    "reset": "リセット",
+    "confirm": "確認",
+    "open": "開く",
+    "more": "その他",
+    "view": "表示",
+    "edit": "編集",
+    "add": "追加",
+    "remove": "取り除く"
+  },
+  "navigation": {
+    "home": "ホーム",
+    "quran": "クルアーン",
+    "dhikr": "ズィクル",
+    "duas": "ドゥアー",
+    "mosques": "モスク",
+    "settings": "設定",
+    "about": "このアプリについて",
+    "help": "ヘルプとサポート",
+    "contact": "お問い合わせ",
+    "dashboard": "ダッシュボード"
+  },
+  "language": {
+    "title": "言語",
+    "choose": "言語を選んでください",
+    "description": "Muslim Sync で使用する言語を選んでください。",
+    "changeLater": "後から設定で変更できます。",
+    "savedOnDevice": "選択した言語はこの端末に保存されます。",
+    "recommended": "おすすめ",
+    "current": "現在の言語",
+    "saveError": "言語を保存できませんでした。もう一度お試しください。",
+    "contentIndependent": "クルアーンの翻訳と礼拝の場所は個別に設定できます。",
+    "switchLabel": "言語を変更",
+    "loading": "言語を準備しています…"
+  },
+  "prayers": {
+    "fajr": "ファジュル",
+    "sunrise": "日の出",
+    "dhuhr": "ズフル",
+    "asr": "アスル",
+    "maghrib": "マグリブ",
+    "isha": "イシャー",
+    "jumuah": "金曜礼拝",
+    "athan": "アザーン",
+    "iqama": "イカーマ",
+    "nextPrayer": "次の礼拝",
+    "today": "今日"
+  },
+  "status": {
+    "loading": "読み込み中…",
+    "error": "問題が発生しました",
+    "noResults": "結果が見つかりません",
+    "offline": "オフライン",
+    "saving": "保存中…",
+    "saved": "保存済み",
+    "unknown": "不明"
+  },
+  "settings": {
+    "language": "言語",
+    "theme": "外観",
+    "location": "位置情報",
+    "prayerCalculation": "礼拝時刻の計算",
+    "about": "Muslim Sync について",
+    "help": "ヘルプとサポート"
+  },
+  "quran": {
+    "arabic": "アラビア語",
+    "translation": "翻訳",
+    "transliteration": "音訳",
+    "reciter": "朗誦者",
+    "translationUnavailable": "{{language}}の翻訳がないため、原文を表示しています。",
+    "translationLanguage": "翻訳の言語：{{language}}",
+    "translationEdition": "翻訳版"
+  }
+}

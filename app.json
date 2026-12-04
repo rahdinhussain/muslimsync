@@ -23,14 +23,23 @@
         "NSLocationWhenInUseUsageDescription": "Your device location determines Qibla locally. Choosing location for prayer times sends approximate coordinates to AlAdhan.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Your device location determines Qibla locally. Choosing location for prayer times sends approximate coordinates to AlAdhan.",
         "CFBundleLocalizations": [
-          "en",
-          "bn",
           "ar",
-          "ur",
+          "bn",
+          "zh",
+          "en",
+          "fr",
+          "de",
           "hi",
           "id",
+          "ja",
+          "ko",
+          "ps",
+          "pt",
           "ru",
-          "tr"
+          "es",
+          "tl",
+          "tr",
+          "ur"
         ]
       }
     },
@@ -67,24 +76,42 @@
         {
           "supportedLocales": {
             "ios": [
-              "en",
-              "bn",
               "ar",
-              "ur",
+              "bn",
+              "zh",
+              "en",
+              "fr",
+              "de",
               "hi",
               "id",
+              "ja",
+              "ko",
+              "ps",
+              "pt",
               "ru",
-              "tr"
+              "es",
+              "tl",
+              "tr",
+              "ur"
             ],
             "android": [
-              "en",
-              "bn",
               "ar",
-              "ur",
+              "bn",
+              "zh",
+              "en",
+              "fr",
+              "de",
               "hi",
               "id",
+              "ja",
+              "ko",
+              "ps",
+              "pt",
               "ru",
-              "tr"
+              "es",
+              "tl",
+              "tr",
+              "ur"
             ]
           },
           "supportsRTL": true,
@@ -98,14 +125,23 @@
       }
     },
     "locales": {
-      "en": "./i18n/native/en.json",
-      "bn": "./i18n/native/bn.json",
       "ar": "./i18n/native/ar.json",
-      "ur": "./i18n/native/ur.json",
+      "bn": "./i18n/native/bn.json",
+      "zh": "./i18n/native/zh.json",
+      "en": "./i18n/native/en.json",
+      "fr": "./i18n/native/fr.json",
+      "de": "./i18n/native/de.json",
       "hi": "./i18n/native/hi.json",
       "id": "./i18n/native/id.json",
+      "ja": "./i18n/native/ja.json",
+      "ko": "./i18n/native/ko.json",
+      "ps": "./i18n/native/ps.json",
+      "pt": "./i18n/native/pt.json",
       "ru": "./i18n/native/ru.json",
-      "tr": "./i18n/native/tr.json"
+      "es": "./i18n/native/es.json",
+      "tl": "./i18n/native/tl.json",
+      "tr": "./i18n/native/tr.json",
+      "ur": "./i18n/native/ur.json"
     }
   }
 }

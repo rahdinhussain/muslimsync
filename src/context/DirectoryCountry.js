@@ -10,11 +10,13 @@ import { supabase } from '../lib/supabase';
 import { readPlace } from '../utils/prayerPreferences';
 import { tr } from '../i18n';
 import countries from '../config/directoryCountries.json';
+import pashtoCountries from '../../i18n/regions/ps.json';
 
 const HOME = '@mosque_directory_guest_country_v1';
 const DirectoryContext = createContext(null);
 export const useDirectoryCountry = () => useContext(DirectoryContext);
 export function countryLabel(code, locale) {
+  if (locale === 'ps') return pashtoCountries[code] || countries[code];
   try { return new Intl.DisplayNames([locale], {type:'region'}).of(code) || countries[code]; }
   catch { return countries[code]; }
 }

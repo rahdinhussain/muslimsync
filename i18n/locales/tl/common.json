@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "close": "Isara",
+    "continue": "Magpatuloy",
+    "back": "Bumalik",
+    "select": "Pumili",
+    "search": "Maghanap",
+    "retry": "Subukan ulit",
+    "refresh": "I-refresh",
+    "done": "Tapos na",
+    "download": "I-download",
+    "delete": "Burahin",
+    "clear": "I-clear",
+    "reset": "I-reset",
+    "confirm": "Kumpirmahin",
+    "open": "Buksan",
+    "more": "Higit pa",
+    "view": "Tingnan",
+    "edit": "I-edit",
+    "add": "Idagdag",
+    "remove": "Alisin"
+  },
+  "navigation": {
+    "home": "Pangunahing pahina",
+    "quran": "Qur’an",
+    "dhikr": "Dhikr",
+    "duas": "Mga du’a",
+    "mosques": "Mga masjid",
+    "settings": "Mga setting",
+    "about": "Tungkol sa app",
+    "help": "Tulong at suporta",
+    "contact": "Makipag-ugnayan",
+    "dashboard": "Dashboard"
+  },
+  "language": {
+    "title": "Wika",
+    "choose": "Piliin ang iyong wika",
+    "description": "Piliin ang wikang gagamitin sa Muslim Sync.",
+    "changeLater": "Maaari mo itong baguhin sa Mga setting.",
+    "savedOnDevice": "Naka-save sa device na ito ang pinili mo.",
+    "recommended": "Iminumungkahi",
+    "current": "Kasalukuyang wika",
+    "saveError": "Hindi na-save ang iyong wika. Subukan ulit.",
+    "contentIndependent": "May magkahiwalay na setting ang salin ng Qur’an at ang lokasyon para sa oras ng pagdarasal.",
+    "switchLabel": "Palitan ang wika",
+    "loading": "Inihahanda ang iyong wika…"
+  },
+  "prayers": {
+    "fajr": "Fajr",
+    "sunrise": "Pagsikat ng araw",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "jumuah": "Jumu’ah",
+    "athan": "Adhan",
+    "iqama": "Iqamah",
+    "nextPrayer": "Susunod na pagdarasal",
+    "today": "Ngayong araw"
+  },
+  "status": {
+    "loading": "Naglo-load…",
+    "error": "May nangyaring problema",
+    "noResults": "Walang nakitang resulta",
+    "offline": "Offline",
+    "saving": "Sine-save…",
+    "saved": "Na-save",
+    "unknown": "Hindi alam"
+  },
+  "settings": {
+    "language": "Wika",
+    "theme": "Hitsura",
+    "location": "Lokasyon",
+    "prayerCalculation": "Pagkalkula ng oras ng pagdarasal",
+    "about": "Tungkol sa Muslim Sync",
+    "help": "Tulong at suporta"
+  },
+  "quran": {
+    "arabic": "Arabe",
+    "translation": "Salin",
+    "transliteration": "Transliterasyon",
+    "reciter": "Tagabigkas",
+    "translationUnavailable": "Walang salin sa {{language}}. Ang orihinal na teksto ang ipinapakita.",
+    "translationLanguage": "Wika ng salin: {{language}}",
+    "translationEdition": "Edisyon ng salin"
+  }
+}

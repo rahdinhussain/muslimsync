@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createRequire } = require('node:module');
 const babel = require('@babel/core');
 const React = require('react');
 const {act,create} = require('react-test-renderer');
@@ -13,7 +14,8 @@ function load(file,mocks) {
   const {code}=babel.transformSync(fs.readFileSync(filename,'utf8'),{filename,babelrc:false,configFile:false,
     plugins:['@babel/plugin-transform-modules-commonjs','@babel/plugin-transform-react-jsx']});
   const mod={exports:{}};
-  new Function('module','exports','require',code)(mod,mod.exports,id=>Object.hasOwn(mocks,id)?mocks[id]:require(id));
+  const requireFromSource = createRequire(filename);
+  new Function('module','exports','require',code)(mod,mod.exports,id=>Object.hasOwn(mocks,id)?mocks[id]:requireFromSource(id));
   return mod.exports;
 }
 

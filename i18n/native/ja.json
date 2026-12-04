@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "端末の位置情報を使って、端末内でキブラの方角を求めます。礼拝時刻の計算に位置情報を使うと、おおよその座標が AlAdhan に送られます。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "端末の位置情報を使って、端末内でキブラの方角を求めます。礼拝時刻の計算に位置情報を使うと、おおよその座標が AlAdhan に送られます。"
+  }
+}

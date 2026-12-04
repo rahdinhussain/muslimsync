@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "La dirección de la alquibla se calcula en tu dispositivo con tu ubicación. Si eliges usarla para los horarios de oración, se envían coordenadas aproximadas a AlAdhan.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "La dirección de la alquibla se calcula en tu dispositivo con tu ubicación. Si eliges usarla para los horarios de oración, se envían coordenadas aproximadas a AlAdhan."
+  }
+}

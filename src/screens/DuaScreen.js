@@ -883,6 +883,7 @@ const DUA_CATEGORIES = [
   });
 
   if (selectedDua) {
+    const translationDirection = getLanguage(selectedDua.contentLanguage)?.direction || 'ltr';
     return (
       <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
         <View style={dynamicStyles.container}>
@@ -902,7 +903,7 @@ const DUA_CATEGORIES = [
               {locale !== (selectedDua.contentLanguage || 'en') && selectedDua.translation ? (
                 <Text style={{ color: colors.textSecondary, marginTop: 8 }}>{tr('dua.translationFallback', { language: getLanguage(locale).nativeName })}</Text>
               ) : null}
-              {selectedDua.translation !== selectedDua.arabic && <Text style={[dynamicStyles.duaTranslation, { writingDirection: ['ar', 'ur'].includes(selectedDua.contentLanguage) ? 'rtl' : 'ltr', textAlign: ['ar', 'ur'].includes(selectedDua.contentLanguage) ? 'right' : 'left' }]}>{selectedDua.translation || tr('dua.translationUnavailable')}</Text>}
+              {selectedDua.translation !== selectedDua.arabic && <Text style={[dynamicStyles.duaTranslation, { writingDirection: translationDirection, textAlign: translationDirection === 'rtl' ? 'right' : 'left' }]}>{selectedDua.translation || tr('dua.translationUnavailable')}</Text>}
               {selectedDua.translationSource ? <Text style={{ color: colors.textSecondary, marginTop: 8 }}>{tr('dua.translationSource', { source: selectedDua.translationSource })}</Text> : null}
               
               {selectedDua.reference && (

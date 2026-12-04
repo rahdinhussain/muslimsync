@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "continue": "Continuar",
+    "back": "Voltar",
+    "select": "Selecionar",
+    "search": "Pesquisar",
+    "retry": "Tentar novamente",
+    "refresh": "Atualizar",
+    "done": "Concluído",
+    "download": "Descarregar",
+    "delete": "Eliminar",
+    "clear": "Limpar",
+    "reset": "Repor",
+    "confirm": "Confirmar",
+    "open": "Abrir",
+    "more": "Mais",
+    "view": "Ver",
+    "edit": "Editar",
+    "add": "Adicionar",
+    "remove": "Remover"
+  },
+  "navigation": {
+    "home": "Início",
+    "quran": "Alcorão",
+    "dhikr": "Dhikr",
+    "duas": "Súplicas",
+    "mosques": "Mesquitas",
+    "settings": "Definições",
+    "about": "Sobre",
+    "help": "Ajuda e suporte",
+    "contact": "Contacto",
+    "dashboard": "Painel de controlo"
+  },
+  "language": {
+    "title": "Idioma",
+    "choose": "Escolha o seu idioma",
+    "description": "Escolha o idioma do Muslim Sync.",
+    "changeLater": "Pode alterar o idioma mais tarde nas Definições.",
+    "savedOnDevice": "A sua escolha fica guardada neste dispositivo.",
+    "recommended": "Sugerido",
+    "current": "Idioma atual",
+    "saveError": "Não foi possível guardar o idioma. Tente novamente.",
+    "contentIndependent": "A tradução do Alcorão e o local de oração têm definições próprias.",
+    "switchLabel": "Alterar idioma",
+    "loading": "A preparar o idioma…"
+  },
+  "prayers": {
+    "fajr": "Fajr",
+    "sunrise": "Nascer do sol",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "jumuah": "Oração de sexta-feira",
+    "athan": "Adhan",
+    "iqama": "Iqama",
+    "nextPrayer": "Próxima oração",
+    "today": "Hoje"
+  },
+  "status": {
+    "loading": "A carregar…",
+    "error": "Ocorreu um erro",
+    "noResults": "Não foram encontrados resultados",
+    "offline": "Sem ligação",
+    "saving": "A guardar…",
+    "saved": "Guardado",
+    "unknown": "Desconhecido"
+  },
+  "settings": {
+    "language": "Idioma",
+    "theme": "Aspeto",
+    "location": "Localização",
+    "prayerCalculation": "Cálculo dos horários de oração",
+    "about": "Sobre o Muslim Sync",
+    "help": "Ajuda e suporte"
+  },
+  "quran": {
+    "arabic": "Árabe",
+    "translation": "Tradução",
+    "transliteration": "Transliteração",
+    "reciter": "Recitador",
+    "translationUnavailable": "Não há tradução em {{language}}. É apresentado o texto original.",
+    "translationLanguage": "Idioma da tradução: {{language}}",
+    "translationEdition": "Edição da tradução"
+  }
+}

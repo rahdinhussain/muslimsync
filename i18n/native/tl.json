@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Sa device mismo ginagamit ang lokasyon para matukoy ang Qibla. Kung gagamitin mo ang lokasyon para sa mga oras ng pagdarasal, ipapadala ang tinatayang mga coordinate sa AlAdhan.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Sa device mismo ginagamit ang lokasyon para matukoy ang Qibla. Kung gagamitin mo ang lokasyon para sa mga oras ng pagdarasal, ipapadala ang tinatayang mga coordinate sa AlAdhan."
+  }
+}
