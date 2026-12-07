@@ -111,6 +111,7 @@
     "emailBody": "سلامونه،\n\nپه دې برخه کې مرستې ته اړتیا لرم:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "زما ځای وکاروئ",
     "failedToGetLocationPleaseTryAgain": "د موقعیت په ترلاسه کولو کې پاتې راغلی. مهرباني وکړئ بیا هڅه وکړئ.",
     "locationUpdatedSuccessfully": "ځای په بریالیتوب سره تازه شو!",
     "couldNotDetermineCityNameFromLocation": "د ځای څخه د ښار نوم معلوم نشو.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "د سهار لمونځ: {{value1}} · د ماخوستن لمونځ: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "روان لمونځ",
     "failedToGetLocationUsingDefaultLocation": "د موقعیت په ترلاسه کولو کې پاتې راغلی. د ډیفالټ ځای کارول.",
     "failedToFetchPrayerTimesPleaseTryAgain": "د لمانځه د وختونو په ترلاسه کولو کې پاتې راغلی. مهرباني وکړئ بیا هڅه وکړئ.",
     "readQuran": "قرآن کریم ولولئ",

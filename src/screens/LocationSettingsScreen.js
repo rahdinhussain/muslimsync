@@ -1,253 +1,179 @@
-import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPrimitives';
-import { LocalizedText as Text } from '../components/LocalizedPrimitives';
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import { useTheme } from '../hooks/useTheme';
-import { LocalizedTextInput as TextInput } from '../components/LocalizedPrimitives';
-import { readPlace, savePlace, locatePrayerPlace } from '../utils/prayerPreferences';
-import { tr } from '../i18n';
+import {
+  LocalizedSafeAreaView as SafeAreaView,
+  LocalizedText as Text,
+  LocalizedTextInput as TextInput,
+} from '../components/LocalizedPrimitives';
 import { useAppLocale } from '../context/LocaleContext';
+import { useTheme } from '../hooks/useTheme';
+import { tr } from '../i18n';
+import { locatePrayerPlace, readPlace, savePlace, verifyPrayerCity } from '../utils/prayerPreferences';
 
-
-export default function LocationSettingsScreen() {
-  const { locale, isRTL } = useAppLocale();
-
+export default function LocationSettingsScreen({ navigation, onComplete }) {
+  const { isRTL } = useAppLocale();
   const { colors, isDark } = useTheme();
-  const navigation = useNavigation();
-  const [currentCity, setCurrentCity] = useState(null);
-  const [currentLocation, setCurrentLocation] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-
+  const onboarding = Boolean(onComplete);
+  const [current, setCurrent] = useState(null);
+  const [loading, setLoading] = useState(!onboarding);
+  const [method, setMethod] = useState(null);
+  const [error, setError] = useState(null);
   const [city, setCity] = useState('');
   const [country, setCountry] = useState('');
+
   useEffect(() => {
+    if (onboarding) return;
     let active = true;
     readPlace().then(place => {
       if (!active || !place) return;
-      setCurrentCity(place.label);
-      setCurrentLocation(place.mode === 'gps' ? place : null);
-      setCity(place.city || ''); setCountry(place.country || '');
+      setCurrent(place);
+      if (place.mode === 'city') {
+        setCity(place.city);
+        setCountry(place.country);
+      }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
-  const updateLocation = async (manual = false) => {
-    if (manual && (!city.trim() || !country.trim())) return;
-    setUpdating(true);
+  }, [onboarding]);
+
+  async function updateLocation(source) {
+    if (method || loading) return;
+    const name = city.trim();
+    const area = country.trim();
+    if (source === 'city' && (!name || !area)) return;
+
+    Keyboard.dismiss();
+    setMethod(source);
+    setError(null);
     try {
-      const place = manual ? { mode: 'city', city: city.trim(), country: country.trim(), label: [city.trim(), country.trim()].join(', ') } : await locatePrayerPlace();
+      let place;
+      if (source === 'city') {
+        place = { mode: 'city', city: name, country: area, label: [name, area].join(', ') };
+        try {
+          await verifyPrayerCity(place);
+        } catch {
+          setError('prayerTimes.noVerifiedTimes');
+          return;
+        }
+      } else {
+        try {
+          place = await locatePrayerPlace();
+        } catch {
+          setError('locationSettings.failedToGetLocationPleaseTryAgain');
+          return;
+        }
+      }
       await savePlace(place);
-      setCurrentCity(place.label);
-      setCurrentLocation(manual ? null : place);
-      // Home shortcuts and Settings each retain their own back destination.
-      if (navigation.canGoBack()) navigation.goBack();
+      setCurrent(place);
+      if (onComplete) onComplete();
+      else if (navigation.canGoBack()) navigation.goBack();
       else navigation.navigate('SettingsMain');
     } catch {
-      Alert.alert(tr('status.error', { ns: 'common' }), tr('locationSettings.failedToUpdateLocationPleaseTryAgain'));
-    } finally { setUpdating(false); }
-  };
-  const dynamicStyles = StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: colors.surface,
-    },
-    container: {
-      flex: 1,
-      backgroundColor: colors.surface,
-    },
-    header: {
-      backgroundColor: colors.header,
-      padding: 25,
-      paddingTop: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-      borderBottomLeftRadius: 30,
-      borderBottomRightRadius: 30,
-    },
-    backButton: {
-      padding: 5,
-      marginEnd: 10,
-    },
-    headerTitle: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      color: colors.text,
-    },
-    content: {
-      padding: 20,
-    },
-    section: {
-      backgroundColor: colors.card,
-      borderRadius: 15,
-      padding: 20,
-      marginBottom: 20,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
-    },
-    sectionTitle: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      color: colors.text,
-      marginBottom: 15,
-    },
-    infoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: 12,
-    },
-    infoLabel: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      marginEnd: 10,
-      minWidth: 100,
-    },
-    infoValue: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: colors.text,
-      flex: 1,
-    },
-    updateButton: {
-      backgroundColor: colors.primary || colors.iconBackground,
-      borderRadius: 15,
-      padding: 18,
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: 10,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
-    },
-    updateButtonText: {
-      color: isDark ? '#000000' : '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '600',
-      marginStart: 10,
-    },
-    emptyState: {
-      padding: 40,
-      alignItems: 'center',
-    },
-    emptyStateText: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: 'center',
-      marginTop: 10,
-    },
-  });
-
-  if (loading) {
-    return (
-      <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-        <View style={dynamicStyles.container}>
-          <View style={dynamicStyles.header}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={dynamicStyles.backButton}
-            >
-              <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text style={dynamicStyles.headerTitle}>{tr("settings.location", { ns: 'common' })}</Text>
-          </View>
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <ActivityIndicator size="large" color={colors.text} />
-          </View>
-        </View>
-      </SafeAreaView>
-    );
+      setError('locationSettings.failedToUpdateLocationPleaseTryAgain');
+    } finally {
+      setMethod(null);
+    }
   }
 
-  return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <View style={dynamicStyles.container}>
-        <View style={dynamicStyles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={dynamicStyles.backButton}
-          >
-            <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={dynamicStyles.headerTitle}>{tr("settings.location", { ns: 'common' })}</Text>
-        </View>
+  const primary = isDark ? '#65D7B5' : '#126852';
+  const foreground = isDark ? '#102A23' : '#FFFFFF';
+  const tint = isDark ? '#17352D' : '#E5F4EE';
+  const frame = { borderColor: colors.borderVisible || colors.border };
+  const text = { color: colors.text };
+  const muted = { color: colors.textSecondary };
+  const input = [styles.input, frame, text, { backgroundColor: colors.surface }];
+  const disabled = loading || method !== null;
+  const manualDisabled = disabled || !city.trim() || !country.trim();
+  const title = tr('settings.location', { ns: 'common' });
+  const gpsLabel = tr(onboarding ? 'locationSettings.useMyLocation' : 'locationSettings.updateLocation');
 
-        <ScrollView style={dynamicStyles.content}>
-          <View style={dynamicStyles.section}>
-            <Text style={dynamicStyles.sectionTitle}>{tr("locationSettings.currentLocation")}</Text>
-            
-            {currentCity || currentLocation ? (
-              <>
-                {currentCity && (
-                  <View style={dynamicStyles.infoRow}>
-                    <Text style={dynamicStyles.infoLabel}>{tr("locationSettings.city")}</Text>
-                    <Text style={dynamicStyles.infoValue}>{currentCity}</Text>
-                  </View>
-                )}
-                {currentLocation && (
-                  <>
-                    <View style={dynamicStyles.infoRow}>
-                      <Text style={dynamicStyles.infoLabel}>{tr("locationSettings.latitude")}</Text>
-                      <Text style={dynamicStyles.infoValue}>
-                        {currentLocation.latitude.toFixed(2)}
-                      </Text>
-                    </View>
-                    <View style={dynamicStyles.infoRow}>
-                      <Text style={dynamicStyles.infoLabel}>{tr("locationSettings.longitude")}</Text>
-                      <Text style={dynamicStyles.infoValue}>
-                        {currentLocation.longitude.toFixed(2)}
-                      </Text>
-                    </View>
-                  </>
-                )}
-              </>
-            ) : (
-              <View style={dynamicStyles.emptyState}>
-                <Ionicons name="location-outline" size={48} color={colors.textSecondary} />
-                <Text style={dynamicStyles.emptyStateText}>{tr("locationSettings.noLocationStoredYetClickUpdateToSet")}</Text>
+  return (
+    <SafeAreaView testID={onboarding ? 'location-onboarding' : 'location-settings'} style={[styles.page, { backgroundColor: colors.surface }]} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {!onboarding && (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('actions.back', { ns: 'common' })}
+              onPress={() => navigation.goBack()} style={styles.back} hitSlop={8}>
+              <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={23} color={colors.text} />
+            </TouchableOpacity>
+          )}
+          <View style={[styles.mark, { backgroundColor: tint }]}>
+            <Ionicons name="location-outline" size={27} color={primary} />
+          </View>
+          <Text accessibilityRole="header" style={[styles.title, text]}>{title}</Text>
+          <Text style={[styles.intro, muted]}>{tr('prayerTimes.chooseArea')}</Text>
+
+          {loading ? <ActivityIndicator color={primary} style={styles.loader} /> : <>
+            {!onboarding && current?.label && (
+              <View style={[styles.current, { backgroundColor: tint }]}>
+                <Ionicons name="checkmark-circle-outline" size={21} color={primary} />
+                <View style={styles.currentText}>
+                  <Text style={[styles.label, muted]}>{tr('locationSettings.currentLocation')}</Text>
+                  <Text style={[styles.currentName, text]}>{current.label}</Text>
+                </View>
               </View>
             )}
 
-            <Text style={{ color: colors.textSecondary }}>{tr('prayerTimes.areaDisclosure')}</Text>
-            <TextInput style={dynamicStyles.infoValue} placeholderTextColor={colors.textSecondary} placeholder={tr('locationSettings.city')} maxLength={100} value={city} onChangeText={setCity} />
-            <TextInput style={dynamicStyles.infoValue} placeholderTextColor={colors.textSecondary} placeholder={tr('prayerTimes.country')} maxLength={100} value={country} onChangeText={setCountry} />
-            <TouchableOpacity style={dynamicStyles.updateButton} onPress={() => updateLocation(true)} disabled={updating || !city.trim() || !country.trim()}>
-              <Text style={dynamicStyles.updateButtonText}>{tr('prayerTimes.useCity')}</Text>
+            <TouchableOpacity testID="location-use-device" accessibilityRole="button" accessibilityState={{ busy: method === 'gps', disabled }}
+              accessibilityLabel={gpsLabel} disabled={disabled} onPress={() => updateLocation('gps')}
+              style={[styles.button, { backgroundColor: primary, opacity: disabled && method !== 'gps' ? .55 : 1 }]}>
+              {method === 'gps' ? <ActivityIndicator color={foreground} /> : <>
+                <Ionicons name="navigate-outline" size={19} color={foreground} />
+                <Text style={[styles.buttonText, { color: foreground }]}>{gpsLabel}</Text>
+              </>}
             </TouchableOpacity>
-            <TouchableOpacity
-              style={dynamicStyles.updateButton}
-              onPress={() => updateLocation()}
-              disabled={updating}
-            >
-              {updating ? (
-                <ActivityIndicator size="small" color={isDark ? '#000000' : '#FFFFFF'} />
-              ) : (
-                <>
-                  <Ionicons name="refresh" size={24} color={isDark ? '#000000' : '#FFFFFF'} />
-                  <Text style={dynamicStyles.updateButtonText}>{tr("locationSettings.updateLocation")}</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </View>
 
-          <View style={dynamicStyles.section}>
-            <Text style={[dynamicStyles.sectionTitle, { marginBottom: 10 }]}>{tr("navigation.about", { ns: 'common' })}</Text>
-            <Text style={{ fontSize: 14, color: colors.textSecondary, lineHeight: 20 }}>{tr("locationSettings.yourLocationIsUsedToCalculateAccuratePrayer")}</Text>
-          </View>
+            <View style={[styles.form, frame, { backgroundColor: colors.cardSecondary }]}>
+              <View style={styles.field}>
+                <Text nativeID="prayer-city-label" style={[styles.label, text]}>{tr('locationSettings.city')}</Text>
+                <TextInput testID="location-city-input" accessibilityLabel={tr('locationSettings.city')}
+                  accessibilityLabelledBy="prayer-city-label" autoCapitalize="words" autoCorrect={false}
+                  maxLength={100} editable={!disabled} value={city} onChangeText={setCity} style={input} />
+              </View>
+              <View style={styles.field}>
+                <Text nativeID="prayer-country-label" style={[styles.label, text]}>{tr('prayerTimes.country')}</Text>
+                <TextInput testID="location-country-input" accessibilityLabel={tr('prayerTimes.country')}
+                  accessibilityLabelledBy="prayer-country-label" autoCapitalize="words" autoCorrect={false}
+                  maxLength={100} editable={!disabled} value={country} onChangeText={setCountry} style={input} />
+              </View>
+              <TouchableOpacity testID="location-use-city" accessibilityRole="button"
+                accessibilityLabel={tr('prayerTimes.useCity')} accessibilityState={{ busy: method === 'city', disabled: manualDisabled }}
+                disabled={manualDisabled} onPress={() => updateLocation('city')}
+                style={[styles.button, styles.manual, frame, { opacity: manualDisabled && method !== 'city' ? .55 : 1 }]}>
+                {method === 'city' ? <ActivityIndicator color={primary} /> :
+                  <Text style={[styles.buttonText, { color: primary }]}>{tr('prayerTimes.useCity')}</Text>}
+              </TouchableOpacity>
+            </View>
+
+            {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: isDark ? '#FFB4A2' : '#A43024' }]}>{tr(error)}</Text>}
+            <Text style={[styles.disclosure, muted]}>{tr('prayerTimes.areaDisclosure')}</Text>
+          </>}
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 28, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  back: { alignSelf: 'flex-start', justifyContent: 'center', minWidth: 44, minHeight: 44, marginBottom: 6 },
+  mark: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  title: { fontSize: 31, fontWeight: '700', marginBottom: 6 },
+  intro: { fontSize: 15, lineHeight: 22, marginBottom: 19 },
+  loader: { marginTop: 30 },
+  current: { borderRadius: 15, flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 14, padding: 14 },
+  currentText: { flex: 1, gap: 3 },
+  currentName: { fontSize: 15, fontWeight: '700' },
+  button: { minHeight: 50, borderRadius: 13, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, padding: 10 },
+  buttonText: { fontSize: 15, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
+  form: { borderWidth: 1, borderRadius: 16, gap: 13, marginTop: 15, padding: 14 },
+  field: { gap: 5 },
+  label: { fontSize: 13, fontWeight: '600' },
+  input: { fontSize: 16, borderRadius: 9, borderWidth: 1, minHeight: 45, paddingHorizontal: 12, paddingVertical: 7 },
+  manual: { borderWidth: 1 },
+  error: { marginTop: 12, fontSize: 14, lineHeight: 20 },
+  disclosure: { fontSize: 12, lineHeight: 19, marginTop: 15 },
+});

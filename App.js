@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LocaleProvider, useAppLocale } from './src/context/LocaleContext';
 import { tr } from './src/i18n';
 import LanguageScreen from './src/screens/LanguageScreen';
+import { readUsablePrayerPlace } from './src/utils/prayerPreferences';
 
 // Screens
 import PrayerTimesScreen from './src/screens/PrayerTimesScreen';
@@ -141,7 +142,6 @@ function AppContent() {
         },
       }}
     >
-      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tab.Navigator
         key={themeMode} // Force re-render when theme changes
         screenOptions={({ route }) => ({
@@ -219,15 +219,31 @@ function AppContent() {
 
 function LocalizedApp() {
   const { ready, needsChoice, isRTL } = useAppLocale();
-  const { colors } = useTheme();
-  if (!ready) {
+  const { colors, isDark } = useTheme();
+  const [hasLocation, setHasLocation] = useState(null);
+
+  useEffect(() => {
+    if (!ready || needsChoice) return;
+    let active = true;
+    readUsablePrayerPlace().then(place => {
+      if (active) setHasLocation(Boolean(place));
+    }).catch(() => {
+      if (active) setHasLocation(false);
+    });
+    return () => { active = false; };
+  }, [ready, needsChoice]);
+
+  if (!ready || (!needsChoice && hasLocation === null)) {
     return <View style={{ flex: 1, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.text} /></View>;
   }
   // Direction belongs to the chosen app language. Explicit subtree direction
   // avoids forcing a global native RTL flag or requiring an application restart.
   return (
     <View style={{ flex: 1, direction: isRTL ? 'rtl' : 'ltr' }}>
-      {needsChoice ? <LanguageScreen onboarding /> : <AppContent />}
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {needsChoice && <LanguageScreen onboarding />}
+      {!needsChoice && !hasLocation && <LocationSettingsScreen onComplete={() => setHasLocation(true)} />}
+      {!needsChoice && hasLocation && <AppContent />}
     </View>
   );
 }

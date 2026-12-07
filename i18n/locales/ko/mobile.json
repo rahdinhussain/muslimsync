@@ -111,6 +111,7 @@
     "emailBody": "안녕하세요,\n\n다음 내용에 도움이 필요합니다:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "내 위치 사용",
     "failedToGetLocationPleaseTryAgain": "위치를 가져오지 못했습니다. 다시 시도해 주세요.",
     "locationUpdatedSuccessfully": "위치가 성공적으로 업데이트되었습니다!",
     "couldNotDetermineCityNameFromLocation": "위치에서 도시 이름을 확인할 수 없습니다.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "파즈르: {{value1}} · 이샤: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "현재 기도",
     "failedToGetLocationUsingDefaultLocation": "위치를 가져오지 못했습니다. 기본 위치를 사용합니다.",
     "failedToFetchPrayerTimesPleaseTryAgain": "기도 시간을 가져오지 못했습니다. 다시 시도해 주세요.",
     "readQuran": "꾸란 읽기",

@@ -111,6 +111,7 @@
     "emailBody": "Merhaba,\n\nŞu konuda yardıma ihtiyacım var:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "Konumumu kullan",
     "failedToGetLocationPleaseTryAgain": "Konum alınamadı. Lütfen tekrar deneyin.",
     "locationUpdatedSuccessfully": "Konum güncellendi.",
     "couldNotDetermineCityNameFromLocation": "Konumdan şehir adı belirlenemedi.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "Sabah: {{value1}} · Yatsı: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "Şu anki namaz",
     "failedToGetLocationUsingDefaultLocation": "Konum alınamadı. Varsayılan konum kullanılıyor.",
     "failedToFetchPrayerTimesPleaseTryAgain": "Namaz vakitleri alınamadı. Lütfen tekrar deneyin.",
     "readQuran": "Kur’an oku",

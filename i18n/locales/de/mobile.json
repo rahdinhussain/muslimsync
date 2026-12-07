@@ -111,6 +111,7 @@
     "emailBody": "Hallo,\n\nich brauche Hilfe bei:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "Meinen Standort verwenden",
     "failedToGetLocationPleaseTryAgain": "Standort konnte nicht ermittelt werden. Bitte versuchen Sie es erneut.",
     "locationUpdatedSuccessfully": "Standort erfolgreich aktualisiert!",
     "couldNotDetermineCityNameFromLocation": "Der Städtename konnte anhand des Standorts nicht ermittelt werden.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "Fadschr: {{value1}} · Ischā: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "Aktuelles Gebet",
     "failedToGetLocationUsingDefaultLocation": "Standort konnte nicht ermittelt werden. Standardspeicherort verwenden.",
     "failedToFetchPrayerTimesPleaseTryAgain": "Gebetszeiten konnten nicht abgerufen werden. Bitte versuchen Sie es erneut.",
     "readQuran": "Koran lesen",

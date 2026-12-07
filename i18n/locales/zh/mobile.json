@@ -111,6 +111,7 @@
     "emailBody": "您好，\n\n我需要以下帮助：\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "使用我的位置",
     "failedToGetLocationPleaseTryAgain": "无法获取位置。请再试一次。",
     "locationUpdatedSuccessfully": "位置更新成功！",
     "couldNotDetermineCityNameFromLocation": "无法根据位置确定城市名称。",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "晨礼: {{value1}} · 宵礼: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "当前礼拜",
     "failedToGetLocationUsingDefaultLocation": "无法获取位置。使用默认位置。",
     "failedToFetchPrayerTimesPleaseTryAgain": "无法获取祈祷时间。请再试一次。",
     "readQuran": "诵读古兰经",

@@ -111,6 +111,7 @@
     "emailBody": "Kumusta,\n\nKailangan ko ng tulong sa:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "Gamitin ang lokasyon ko",
     "failedToGetLocationPleaseTryAgain": "Nabigong makuha ang lokasyon. Pakisubukang muli.",
     "locationUpdatedSuccessfully": "Matagumpay na na-update ang lokasyon!",
     "couldNotDetermineCityNameFromLocation": "Hindi matukoy ang pangalan ng lungsod mula sa lokasyon.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "Fajr: {{value1}} · Isha: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "Kasalukuyang salah",
     "failedToGetLocationUsingDefaultLocation": "Nabigong makuha ang lokasyon. Gamit ang default na lokasyon.",
     "failedToFetchPrayerTimesPleaseTryAgain": "Nabigong makuha ang mga oras ng panalangin. Pakisubukang muli.",
     "readQuran": "Basahin ang Qur’an",

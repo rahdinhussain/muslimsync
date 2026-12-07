@@ -111,6 +111,7 @@
     "emailBody": "Здравствуйте!\n\nМне нужна помощь с таким вопросом:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "Использовать моё местоположение",
     "failedToGetLocationPleaseTryAgain": "Не удалось определить местоположение. Попробуйте ещё раз.",
     "locationUpdatedSuccessfully": "Местоположение обновлено.",
     "couldNotDetermineCityNameFromLocation": "Не удалось определить город по местоположению.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "Фаджр: {{value1}} · Иша: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "Текущая молитва",
     "failedToGetLocationUsingDefaultLocation": "Не удалось определить местоположение. Используется место по умолчанию.",
     "failedToFetchPrayerTimesPleaseTryAgain": "Не удалось получить время намаза. Попробуйте ещё раз.",
     "readQuran": "Читать Коран",

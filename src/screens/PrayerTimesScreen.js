@@ -1,34 +1,52 @@
-import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPrimitives';
-import { LocalizedText as Text } from '../components/LocalizedPrimitives';
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, AppState, Dimensions } from 'react-native';
-
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
-import { useTheme } from '../hooks/useTheme';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CACHE, currentPrayerPlace, placeKey, readMethod, readMadhhab } from '../utils/prayerPreferences';
-import {OfflineButton} from '../components/OfflineButton';
-import {PrayerScheduleTable} from '../components/PrayerScheduleTable';
-import {readMonth,savePrayerMonth} from '../utils/offlineContent';
-import schedule from '../utils/prayerSchedule.cjs';
-import { tr, prayerLabel, formatDate } from '../i18n';
+import { LocalizedSafeAreaView as SafeAreaView, LocalizedText as Text } from '../components/LocalizedPrimitives';
+import { OfflineButton } from '../components/OfflineButton';
+import { PrayerScheduleTable } from '../components/PrayerScheduleTable';
 import { useAppLocale } from '../context/LocaleContext';
+import { useTheme } from '../hooks/useTheme';
+import { formatDate, prayerLabel, tr } from '../i18n';
+import { readMonth, savePrayerMonth } from '../utils/offlineContent';
+import { CACHE, currentPrayerPlace, placeKey, readMadhhab, readMethod } from '../utils/prayerPreferences';
+import schedule from '../utils/prayerSchedule.cjs';
 
+const light = {
+  surface: '#F2F6F3', card: '#FFFFFF', text: '#172B24', muted: '#4D6258', line: '#CBDBD2',
+  tile: '#EAF2ED', accent: '#0C5F49', accentSoft: '#D8F2E7', activeIcon: '#FFFFFF',
+  caution: '#794313', cautionSoft: '#FFF0D7',
+};
+const dark = {
+  surface: '#101916', card: '#1A2822', text: '#F0F7F2', muted: '#B2C9BC', line: '#354E42',
+  tile: '#233A30', accent: '#A6E5CC', accentSoft: '#254A3D', activeIcon: '#1B2A22',
+  caution: '#FFE0A8', cautionSoft: '#493622',
+};
+const hero = { background: '#0F382C', text: '#FAFFFC', muted: '#C2DED0', gold: '#FFE5AE', line: '#416457' };
 
-const { width } = Dimensions.get('window');
+const quickActions = [
+  { title: 'library.books', icon: 'library-outline', screen: 'Settings', params: { screen: 'Books', initial: false } },
+  { title: 'prayerTimes.readQuran', icon: 'book-outline', screen: 'Quran' },
+  { title: 'navigation.dhikr', namespace: 'common', icon: 'heart-outline', screen: 'Dhikr' },
+  { title: 'prayerTimes.qibla', icon: 'compass-outline', screen: 'Qibla' },
+  { title: 'navigation.duas', namespace: 'common', icon: 'hand-left-outline', screen: 'Dua' },
+  { title: 'mosqueFinder.findMosques', icon: 'location-outline', screen: 'Mosques' },
+];
 
 export default function PrayerTimesScreen() {
   const { locale, isRTL } = useAppLocale();
-
   const navigation = useNavigation();
-  const { colors, isDark } = useTheme();
+  const { isDark } = useTheme();
   const focused = useIsFocused();
   const [revision, setRevision] = useState(0);
+  const [refreshRequest, setRefreshRequest] = useState(0);
+  const lastHandledRefresh = useRef(0);
   const [settings, setSettings] = useState(null);
   const [chosenDay, setChosenDay] = useState(null);
   const [now, setNow] = useState(Date.now());
   const [windowData, setWindowData] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
   const [savedMonth,setSavedMonth]=useState('');
   const [pending, setPending] = useState(true);
   const place = settings?.place;
@@ -39,6 +57,7 @@ export default function PrayerTimesScreen() {
   const today = schedule.dateAt(now, matching && Object.values(matching.days)[0]);
   const day = chosenDay || today;
   const tomorrow = schedule.offsetDay(day, 1);
+  const yesterday = schedule.offsetDay(day, -1);
   const selectedDate = new Date(day + 'T12:00:00');
   const entry = matching?.days[day];
   const validDay = entry?.date === day ? entry : null;
@@ -46,10 +65,18 @@ export default function PrayerTimesScreen() {
   const night = schedule.nightMarkers(validDay, matching?.days[tomorrow]);
   const periods = validDay ? schedule.solarPeriods(validDay) : {};
   const clock = t => schedule.clock(t, validDay, locale, matching?.days[tomorrow]);
-  const active = day === today ? schedule.activePrayers(validDay, matching?.days[tomorrow], now, matching?.days[schedule.offsetDay(day,-1)]) : {};
+  const isToday = day === today;
+  const active = isToday ? schedule.activePrayers(validDay, matching?.days[tomorrow], now, matching?.days[yesterday]) : {};
+  const currentWindow = active.currentWindow;
   const nextPrayer = active.next;
+  const hasRestrictions = Object.keys(periods).length > 0;
   const cityName = place?.label || place?.city;
+  const palette = isDark ? dark : light;
   const refresh = () => setRevision(value => value + 1);
+  const reloadTimes = () => {
+    setRefreshRequest(value => value + 1);
+    refresh();
+  };
   const openLocation = () => navigation.navigate('Location');
 
   useEffect(() => {
@@ -83,21 +110,22 @@ export default function PrayerTimesScreen() {
       if (!active) return;
       const days = cached?.key === key ? { ...cached.days } : {};
       const publish = offline => {
-        if (active) setWindowData({ key, days: { ...days }, zone: days[day]?.zone || days[tomorrow]?.zone || (cached?.key === key ? cached.zone : undefined), offline });
+        if (active) setWindowData({ key, days: { ...days }, offline });
       };
-      const pinned=await readMonth(key,day).catch(()=>null);
-      const nextMonth=day.slice(0,7)===tomorrow.slice(0,7)?pinned:await readMonth(key,tomorrow).catch(()=>null);
-      if(!active)return;
-      setSavedMonth(pinned?key+day.slice(0,7):'');
-      if(pinned?.[day])days[day]=pinned[day];
-      if(pinned?.[tomorrow])days[tomorrow]=pinned[tomorrow];
-      if(nextMonth?.[tomorrow])days[tomorrow]=nextMonth[tomorrow];
+      const dates = [day, tomorrow, yesterday];
+      const months = [...new Set(dates.map(date => date.slice(0, 7)))];
+      const downloaded = await Promise.all(months.map(month => readMonth(key, month + '-01').catch(() => null)));
+      if (!active) return;
+      setSavedMonth(downloaded[0] ? key + months[0] : '');
+      for (const date of dates) {
+        const saved = downloaded[months.indexOf(date.slice(0, 7))]?.[date] || downloaded.find(month => month?.[date])?.[date];
+        if (saved?.date === date) days[date] = saved;
+      }
       publish(true);
-      const results = await Promise.all([day, tomorrow, schedule.offsetDay(day,-1)].map(async date => {
+      const revalidate = refreshRequest !== lastHandledRefresh.current;
+      const results = await Promise.all(dates.map(async date => {
+        if (!revalidate && days[date]?.date === date) return false;
         try {
-          const saved = pinned?.[date] || nextMonth?.[date];
-          if (saved) days[date] = saved;
-          if (days[date]?.date === date) return true;
           days[date] = await schedule.fetchDay(place, method, date, madhhab, controller.signal);
           return true;
         } catch { return false; }
@@ -106,305 +134,217 @@ export default function PrayerTimesScreen() {
       for (const storedDate of Object.keys(days)) {
         if (storedDate < schedule.offsetDay(day,-3) || storedDate > schedule.offsetDay(day,4)) delete days[storedDate];
       }
+      lastHandledRefresh.current = refreshRequest;
       publish(!results[0]);
       setPending(false);
-      if (results.some(Boolean)) await AsyncStorage.setItem(CACHE, JSON.stringify({key, days, zone: days[day]?.zone || days[tomorrow]?.zone})).catch(() => {});
+      if (results.some(Boolean)) await AsyncStorage.setItem(CACHE, JSON.stringify({ key, days })).catch(() => {});
     }
     load().catch(() => { if (active) setPending(false); }).finally(() => clearTimeout(timeout));
     return () => { active = false; controller.abort(); clearTimeout(timeout); };
-  }, [key, day, tomorrow, focused, revision]);
+  }, [key, day, tomorrow, yesterday, focused, revision, refreshRequest]);
 
-  const quickActions = [
-    {id:'books',title:tr('library.books'),icon:'library-outline',color:colors.text,screen:'Settings',params:{screen:'Books',initial:false}},
-    {
-      id: 1,
-      title: tr("prayerTimes.readQuran"),
-      icon: 'book',
-      color: colors.text,
-      screen: 'Quran',
-    },
-    {
-      id: 2,
-      title: tr("navigation.dhikr", { ns: 'common' }),
-      icon: 'heart',
-      color: colors.text,
-      screen: 'Dhikr',
-    },
-    {
-      id: 3,
-      title: tr("prayerTimes.qibla"),
-      icon: 'compass',
-      color: colors.text,
-      screen: 'Qibla',
-    },
-    {
-      id: 4,
-      title: tr("navigation.duas", { ns: 'common' }),
-      icon: 'hand-left',
-      color: colors.text,
-      screen: 'Dua',
-    },
-    {
-      id: 5,
-      title: tr("mosqueFinder.findMosques"),
-      icon: 'location',
-      color: colors.text,
-      screen: 'Mosques',
-    },
-  ];
-
-  const dynamicStyles = StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: colors.surface,
-    },
-    container: {
-      flex: 1,
-      backgroundColor: colors.surface,
-    },
-    loadingContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: colors.surface,
-    },
-    loadingText: {
-      marginTop: 10,
-      color: colors.textSecondary,
-    },
-    nextPrayerCard: {
-      backgroundColor: colors.cardSecondary,
-      marginHorizontal: 16,
-      marginTop: 8,
-      marginBottom: 12,
-      paddingHorizontal: 16,
-      paddingBottom: 4,
-      borderRadius: 20,
-    },
-    cardTopRow: { flexDirection: 'row', alignItems: 'center' },
-    cityButton: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
-    cityText: { color: colors.text, fontSize: 14, fontWeight: '600', flexShrink: 1 },
-    iconButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-    nextPrayerLabel: { color: colors.textSecondary, fontSize: 12 },
-    nextPrayerRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-    nextPrayerName: { color: colors.text, fontSize: 28, fontWeight: 'bold', flexShrink: 1 },
-    nextPrayerTime: { color: colors.text, fontSize: 26, fontWeight: '600', fontVariant: ['tabular-nums'] },
-    cardDateControls: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-    cardDateText: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', flex: 1 },
-    todayButtonText: { color: colors.text, fontSize: 12, fontWeight: '600' },
-    status: { color: colors.textSecondary, marginHorizontal: 20, marginBottom: 12, fontSize: 13 },
-    calculationLink: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, minHeight: 44 },
-    sectionTitle: {
-      fontSize: 22,
-      fontWeight: 'bold',
-      color: colors.text,
-      marginBottom: 15,
-    },
-    quickActionCard: {
-      // 4-column layout with equal-width cards
-      width: (width - 40 - 3 * 10) / 4, // 40 padding (20 each side) + 10px gaps
-      backgroundColor: colors.card,
-      borderRadius: 15,
-      paddingVertical: 12,
-      paddingHorizontal: 6,
-      alignItems: 'center',
-      marginBottom: 15,
-      borderWidth: 0,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
-    },
-    quickActionText: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: colors.text,
-      textAlign: 'center',
-    },
-    featureCard: {
-      flexDirection: 'row',
-      backgroundColor: colors.card,
-      borderRadius: 15,
-      padding: 20,
-      marginBottom: 15,
-      alignItems: 'center',
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
-    },
-    featureTitle: {
-      fontSize: 16,
-      fontWeight: 'bold',
-      color: colors.text,
-      marginBottom: 5,
-    },
-    featureDescription: {
-      fontSize: 14,
-      color: colors.textSecondary,
-    },
-  });
 
   if (!settings) {
     return (
-      <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-        <View style={dynamicStyles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={dynamicStyles.loadingText}>{tr("mosqueSchedule.loadingPrayerTimes")}</Text>
+      <SafeAreaView style={[styles.screen, { backgroundColor: palette.surface }]} edges={['top']}>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={palette.accent} />
+          <Text style={{ color: palette.muted }}>{tr('mosqueSchedule.loadingPrayerTimes')}</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <ScrollView style={dynamicStyles.container}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: palette.surface }]} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.content}>
+          <View style={styles.hero}>
+            <View pointerEvents="none" style={styles.heroHalo} />
+            <View pointerEvents="none" style={[styles.heroHalo, styles.innerHalo]} />
+            <View style={styles.toolbar}>
+              <TouchableOpacity
+                testID="prayer-city"
+                accessibilityRole="button"
+                accessibilityLabel={[cityName, tr('settings.location', { ns: 'common' })].filter(Boolean).join(' · ')}
+                onPress={openLocation}
+                style={styles.cityButton}
+              >
+                <Ionicons name="location-outline" size={17} color={hero.gold} />
+                <Text style={styles.cityText} numberOfLines={2}>{cityName || tr('settings.location', { ns: 'common' })}</Text>
+                <Ionicons name="chevron-down" size={13} color={hero.muted} />
+              </TouchableOpacity>
+              {place && <>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('prayerTimes.refreshTimes')} onPress={reloadTimes} style={styles.iconButton}>
+                  <Ionicons name="refresh-outline" size={18} color={hero.text} />
+                </TouchableOpacity>
+                <OfflineButton iconOnly tint={hero.text} saved={savedMonth === key + day.slice(0, 7)}
+                  label={savedMonth === key + day.slice(0, 7) ? 'library.updateMonth' : 'library.saveMonth'}
+                  onSave={async () => { await savePrayerMonth(place, method, key, day, madhhab); refresh(); }} />
+              </>}
+            </View>
 
-        <View style={dynamicStyles.nextPrayerCard}>
-          <View style={dynamicStyles.cardTopRow}>
-            <TouchableOpacity testID="prayer-city" accessibilityRole="button"
-              accessibilityLabel={[cityName, tr('settings.location', { ns: 'common' })].filter(Boolean).join(' · ')}
-              onPress={openLocation} style={dynamicStyles.cityButton}>
-              <Ionicons name="location-outline" size={16} color={colors.text} />
-              <Text style={dynamicStyles.cityText} numberOfLines={2}>{cityName || tr('settings.location', { ns: 'common' })}</Text>
-              <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
-            </TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('prayerTimes.refreshTimes')}
-              onPress={refresh} style={dynamicStyles.iconButton}>
-              <Ionicons name="refresh-outline" size={18} color={colors.text} />
-            </TouchableOpacity>
-            {place && <OfflineButton iconOnly saved={savedMonth===key+day.slice(0,7)}
-              label={savedMonth===key+day.slice(0,7)?'library.updateMonth':'library.saveMonth'}
-              onSave={async()=>{await savePrayerMonth(place,method,key,day,madhhab);refresh();}} />}
-          </View>
-          <Text style={dynamicStyles.nextPrayerLabel}>{tr(nextPrayer ? 'prayers.nextPrayer' : 'prayers.today', { ns: 'common' })}</Text>
-          <View style={dynamicStyles.nextPrayerRow}>
-            <Text style={dynamicStyles.nextPrayerName}>{nextPrayer ? prayerLabel(nextPrayer.name) : tr('general.title')}</Text>
-            {nextPrayer && <Text style={dynamicStyles.nextPrayerTime}>{clock(nextPrayer.time)}</Text>}
-          </View>
-          <View style={dynamicStyles.cardDateControls}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('library.previous')}
-              onPress={() => setChosenDay(schedule.offsetDay(day, -1))} style={dynamicStyles.iconButton}>
-              <Ionicons name={isRTL ? 'chevron-forward' : 'chevron-back'} size={18} color={colors.text} />
-            </TouchableOpacity>
-            <Text style={dynamicStyles.cardDateText}>{formatDate(selectedDate, { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
-            {day !== today && <TouchableOpacity accessibilityRole="button" onPress={() => setChosenDay(null)} style={dynamicStyles.iconButton}>
-              <Text style={dynamicStyles.todayButtonText}>{tr('prayers.today', { ns: 'common' })}</Text>
-            </TouchableOpacity>}
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('library.next')}
-              onPress={() => setChosenDay(schedule.offsetDay(day, 1))} style={dynamicStyles.iconButton}>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {(!validDay || matching?.offline || place?.lastKnown) && <Text style={dynamicStyles.status}>
-          {tr(!place ? 'prayerTimes.chooseArea' : validDay ? 'prayerTimes.savedSchedule' : pending ? 'mosqueSchedule.loadingPrayerTimes' : 'prayerTimes.noVerifiedTimes')}
-        </Text>}
-        <PrayerScheduleTable ranges={ranges} clock={clock} current={active.current} />
-        {validDay && <>
-          <Text style={[dynamicStyles.sectionTitle, { fontSize: 16, marginHorizontal: 20, marginTop: 4, marginBottom: 8 }]}>{tr('general.restricted')}</Text>
-          <PrayerScheduleTable restricted periods={periods} clock={clock} />
-        </>}
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('PrayerTimeCalculation')}
-          style={dynamicStyles.calculationLink}>
-          <Ionicons name="options-outline" size={16} color={colors.textSecondary} />
-          <Text style={[dynamicStyles.featureDescription, { flex: 1 }]}>{tr('general.school')} · {tr('general.'+(madhhab || 'shafii'))}</Text>
-          <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.textSecondary} />
-        </TouchableOpacity>
-        {validDay && <View style={{ marginHorizontal: 20, marginBottom: 20, gap: 8 }}>
-          <Text style={dynamicStyles.featureDescription}>{validDay.zone} · {validDay.method}</Text>
-          <Text style={dynamicStyles.featureDescription}>{tr('general.range')}</Text>
-          {Object.entries(night).map(([label,time])=><Text key={label} style={dynamicStyles.featureDescription}>{tr('general.'+label)} · {clock(time)}</Text>)}
-          {madhhab==='maliki' && <Text style={dynamicStyles.featureDescription}>{tr('general.malikiNote')}</Text>}
-          <Text style={dynamicStyles.featureDescription}>{tr('general.guidance')}</Text>
-          {validDay.polar && <Text style={dynamicStyles.featureDescription}>{tr('general.polar')}</Text>}
-        </View>}
-      <View style={styles.quickActionsContainer}>
-        <Text style={dynamicStyles.sectionTitle}>{tr("prayerTimes.quickActions")}</Text>
-        <View style={styles.quickActionsGrid}>
-          {quickActions.map((action) => (
-            <TouchableOpacity
-              key={action.id}
-              style={dynamicStyles.quickActionCard}
-              onPress={() => navigation.navigate(action.screen,action.params)}
-            >
-              <View style={[styles.iconContainer, { backgroundColor: colors.iconBackground }]}>
-                <Ionicons name={action.icon} size={32} color={action.color} />
+            {!place ? (
+              <View style={styles.summary}>
+                <Text accessibilityRole="header" style={styles.headline}>{tr('general.title')}</Text>
+                <Text style={styles.heroLabel}>{tr('prayerTimes.chooseArea')}</Text>
+                <TouchableOpacity accessibilityRole="button" onPress={openLocation} style={styles.locationAction}>
+                  <Ionicons name="navigate-outline" size={17} color={hero.background} />
+                  <Text style={styles.locationText}>{tr('locationSettings.updateLocation')}</Text>
+                </TouchableOpacity>
               </View>
-              <Text style={dynamicStyles.quickActionText}>{action.title}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+            ) : <>
+              <View style={styles.summary}>
+                {currentWindow ? (
+                  <>
+                    <View testID="current-prayer" style={styles.headlineRow}>
+                      <View style={styles.primaryLabel}>
+                        <Text style={styles.currentLabel}>{tr('prayerTimes.currentPrayer')}</Text>
+                        <Text accessibilityRole="header" style={styles.headline}>{prayerLabel(currentWindow.name)}</Text>
+                      </View>
+                      <View style={styles.timing}>
+                        <Text style={styles.heroLabel}>{tr('general.end')}</Text>
+                        <Text style={styles.highlightTime}>{clock(currentWindow.end)}</Text>
+                      </View>
+                    </View>
+                    {nextPrayer && <View style={styles.nextRow}>
+                      <Ionicons name="time-outline" size={14} color={hero.muted} />
+                      <Text style={[styles.heroLabel, styles.nextLabel]}>{tr('prayers.nextPrayer', { ns: 'common' })} · {prayerLabel(nextPrayer.name)}</Text>
+                      <Text style={styles.nextTime}>{clock(nextPrayer.time)}</Text>
+                    </View>}
+                  </>
+                ) : nextPrayer ? (
+                  <View style={styles.headlineRow}>
+                    <View style={styles.primaryLabel}>
+                      <Text style={styles.heroLabel}>{tr('prayers.nextPrayer', { ns: 'common' })}</Text>
+                      <Text accessibilityRole="header" style={styles.headline}>{prayerLabel(nextPrayer.name)}</Text>
+                    </View>
+                    <Text style={styles.highlightTime}>{clock(nextPrayer.time)}</Text>
+                  </View>
+                ) : <Text accessibilityRole="header" style={styles.headline}>{tr('general.title')}</Text>}
+              </View>
+              <View style={styles.dateControls}>
+                <TouchableOpacity testID="prayer-previous-day" accessibilityRole="button" accessibilityLabel={tr('library.previous')}
+                  onPress={() => setChosenDay(schedule.offsetDay(day, -1))} style={styles.iconButton}>
+                  <Ionicons name={isRTL ? 'chevron-forward' : 'chevron-back'} size={18} color={hero.text} />
+                </TouchableOpacity>
+                <Text style={styles.dateLabel}>{formatDate(selectedDate, { weekday: 'long', month: 'short', day: 'numeric' })}</Text>
+                {!isToday && <TouchableOpacity accessibilityRole="button" onPress={() => setChosenDay(null)} style={styles.todayButton}>
+                  <Text style={styles.todayText}>{tr('prayers.today', { ns: 'common' })}</Text>
+                </TouchableOpacity>}
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('library.next')}
+                  onPress={() => setChosenDay(schedule.offsetDay(day, 1))} style={styles.iconButton}>
+                  <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={18} color={hero.text} />
+                </TouchableOpacity>
+              </View>
+            </>}
+          </View>
 
-      <View style={styles.featuresContainer}>
-        <Text style={dynamicStyles.sectionTitle}>{tr("about.features")}</Text>
-        <View style={dynamicStyles.featureCard}>
-          <Ionicons name="moon" size={24} color={colors.text} />
-          <View style={styles.featureContent}>
-            <Text style={dynamicStyles.featureTitle}>{tr("about.accuratePrayerTimes")}</Text>
-            <Text style={dynamicStyles.featureDescription}>{tr("prayerTimes.getPrecisePrayerTimesBasedOnYourLocation")}</Text>
+          {place && (validDay ? (
+            <View style={styles.section}>
+              <PrayerScheduleTable colors={palette} ranges={ranges} clock={clock} current={currentWindow?.date === day ? currentWindow.name : null} />
+              {hasRestrictions && <PrayerScheduleTable colors={palette} restricted periods={periods} clock={clock}
+                current={active.restricted?.date === day ? active.restricted.name : null} />}
+              {(matching?.offline || place.lastKnown) && <Text style={[styles.caption, { color: palette.muted }]}>{tr('prayerTimes.savedSchedule')}</Text>}
+            </View>
+          ) : (
+            <View accessibilityLiveRegion="polite" style={[styles.message, { backgroundColor: palette.card, borderColor: palette.line }]}>
+              {pending && <ActivityIndicator color={palette.accent} />}
+              <Text style={[styles.messageText, { color: palette.muted }]}>{tr(pending ? 'mosqueSchedule.loadingPrayerTimes' : 'prayerTimes.noVerifiedTimes')}</Text>
+              {!pending && <TouchableOpacity accessibilityRole="button" style={styles.iconButton} onPress={reloadTimes}>
+                <Text style={[styles.linkText, { color: palette.accent }]}>{tr('actions.retry', { ns: 'common' })}</Text>
+              </TouchableOpacity>}
+            </View>
+          ))}
+
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: palette.text }]}>{tr('prayerTimes.quickActions')}</Text>
+            <View style={styles.actionGrid}>
+              {quickActions.map(({ title, namespace, icon, screen, params }) => (
+                <TouchableOpacity key={title} accessibilityRole="button"
+                  style={[styles.action, { backgroundColor: palette.card, borderColor: palette.line }]}
+                  onPress={() => navigation.navigate(screen, params)}>
+                  <View style={[styles.actionIcon, { backgroundColor: palette.tile }]}>
+                    <Ionicons name={icon} size={21} color={palette.accent} />
+                  </View>
+                  <Text style={[styles.actionText, { color: palette.text }]}>{tr(title, { ns: namespace })}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
+
+          {place && <View style={[styles.settingsCard, { borderColor: palette.line, backgroundColor: palette.card }]}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('PrayerTimeCalculation')} style={styles.settingsLink}>
+              <Ionicons name="options-outline" size={18} color={palette.accent} />
+              <Text style={[styles.linkText, styles.settingsLabel, { color: palette.text }]}>{tr('general.school')} · {tr('general.' + (madhhab || 'shafii'))}</Text>
+              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={palette.muted} />
+            </TouchableOpacity>
+            {validDay && <>
+              <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(value => !value)}
+                style={[styles.settingsLink, styles.detailsLink, { borderTopColor: palette.line }]}>
+                <Ionicons name="information-circle-outline" size={18} color={palette.accent} />
+                <Text style={[styles.linkText, styles.settingsLabel, { color: palette.text }]}>{tr('general.method')}</Text>
+                <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={palette.muted} />
+              </TouchableOpacity>
+              {showDetails && <View style={styles.details}>
+                <Text style={[styles.caption, { color: palette.muted }]}>{[validDay.zone, validDay.method].filter(Boolean).join(' · ')}</Text>
+                <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.range')}</Text>
+                {Object.entries(night).map(([label, time]) => <Text key={label} style={[styles.caption, { color: palette.muted }]}>{tr('general.' + label)} · {clock(time)}</Text>)}
+                {madhhab === 'maliki' && <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.malikiNote')}</Text>}
+                <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.guidance')}</Text>
+              </View>}
+              {validDay.polar && <Text style={[styles.caption, styles.polar, { color: palette.caution, backgroundColor: palette.cautionSoft }]}>{tr('general.polar')}</Text>}
+            </>}
+          </View>}
         </View>
-        <View style={dynamicStyles.featureCard}>
-          <Ionicons name="book" size={24} color={colors.text} />
-          <View style={styles.featureContent}>
-            <Text style={dynamicStyles.featureTitle}>{tr("prayerTimes.completeQuran")}</Text>
-            <Text style={dynamicStyles.featureDescription}>{tr("prayerTimes.readAndListenToTheHolyQuran")}</Text>
-          </View>
-        </View>
-        <View style={dynamicStyles.featureCard}>
-          <Ionicons name="heart" size={24} color={colors.text} />
-          <View style={styles.featureContent}>
-            <Text style={dynamicStyles.featureTitle}>{tr("about.dhikrCounter")}</Text>
-            <Text style={dynamicStyles.featureDescription}>{tr("prayerTimes.trackYourDailyRemembranceOfAllah")}</Text>
-          </View>
-        </View>
-        <View style={dynamicStyles.featureCard}>
-          <Ionicons name="location" size={24} color={colors.text} />
-          <View style={styles.featureContent}>
-            <Text style={dynamicStyles.featureTitle}>{tr("about.mosqueFinder")}</Text>
-            <Text style={dynamicStyles.featureDescription}>{tr("prayerTimes.discoverMosquesNearYouWithPrayerSchedules")}</Text>
-          </View>
-        </View>
-      </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  quickActionsContainer: {
-    padding: 20,
-    paddingTop: 0,
-  },
-  quickActionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  iconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  featuresContainer: {
-    padding: 20,
-    paddingTop: 0,
-  },
-  featureContent: {
-    marginStart: 15,
-    flex: 1,
-  },
+  screen: { flex: 1 },
+  scroll: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 24 },
+  content: { alignSelf: 'center', maxWidth: 620, width: '100%', gap: 12 },
+  section: { gap: 8 },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, padding: 20 },
+  hero: { borderRadius: 24, overflow: 'hidden', backgroundColor: hero.background, paddingHorizontal: 13 },
+  heroHalo: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: '#345B4D', top: -67, end: -115 },
+  innerHalo: { width: 220, height: 220, borderRadius: 110, top: -47, end: -95 },
+  toolbar: { flexDirection: 'row', alignItems: 'center' },
+  cityButton: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cityText: { color: hero.text, fontSize: 13, fontWeight: '700', flexShrink: 1 },
+  iconButton: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
+  summary: { paddingHorizontal: 3, paddingTop: 3, paddingBottom: 8, gap: 5 },
+  headlineRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 5 },
+  primaryLabel: { flexShrink: 1, gap: 1 },
+  headline: { color: hero.text, fontSize: 28, fontWeight: '800' },
+  timing: { gap: 2 },
+  heroLabel: { color: hero.muted, fontSize: 13, fontWeight: '500' },
+  currentLabel: { color: hero.gold, fontSize: 13, fontWeight: '800' },
+  highlightTime: { color: hero.gold, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  nextRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, gap: 6 },
+  nextLabel: { flex: 1 },
+  nextTime: { color: hero.text, fontSize: 13, fontWeight: '700', flexShrink: 1, fontVariant: ['tabular-nums'] },
+  dateControls: { borderTopColor: hero.line, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center' },
+  dateLabel: { color: hero.text, flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600' },
+  todayButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 },
+  todayText: { color: hero.gold, fontSize: 12, fontWeight: '800' },
+  locationAction: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, backgroundColor: hero.gold, borderRadius: 12, paddingHorizontal: 12, marginVertical: 6 },
+  locationText: { color: hero.background, fontSize: 14, fontWeight: '800', flexShrink: 1 },
+  caption: { fontSize: 13, lineHeight: 19 },
+  message: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  messageText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  sectionTitle: { fontSize: 20, fontWeight: '800' },
+  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  action: { flexGrow: 1, flexBasis: '30%', minHeight: 74, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 7, paddingHorizontal: 4 },
+  actionIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  actionText: { flexShrink: 1, textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  settingsCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 12 },
+  settingsLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  settingsLabel: { flex: 1 },
+  detailsLink: { borderTopWidth: StyleSheet.hairlineWidth },
+  details: { gap: 5, paddingBottom: 12 },
+  polar: { borderRadius: 10, padding: 8, marginBottom: 10 },
+  linkText: { fontSize: 14, fontWeight: '700' },
 });
-

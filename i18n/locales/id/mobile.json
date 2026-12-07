@@ -111,6 +111,7 @@
     "emailBody": "Halo,\n\nSaya membutuhkan bantuan terkait:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "Gunakan lokasi saya",
     "failedToGetLocationPleaseTryAgain": "Lokasi tidak dapat diperoleh. Coba lagi.",
     "locationUpdatedSuccessfully": "Lokasi berhasil diperbarui.",
     "couldNotDetermineCityNameFromLocation": "Nama kota tidak dapat ditentukan dari lokasi ini.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "Subuh: {{value1}} · Isya: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "Waktu salat saat ini",
     "failedToGetLocationUsingDefaultLocation": "Lokasi tidak dapat diperoleh. Lokasi bawaan digunakan.",
     "failedToFetchPrayerTimesPleaseTryAgain": "Waktu salat gagal dimuat. Coba lagi.",
     "readQuran": "Baca Al-Qur’an",

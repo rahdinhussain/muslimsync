@@ -4,15 +4,31 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const LOCATION_CACHE_KEY = '@app_location_cache';
 const LOCATION_CACHE_MAX_AGE = 3600000; // 1 hour in milliseconds
 
+export async function withLocationTimeout(operation, milliseconds) {
+  let timeout;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('Location unavailable')), milliseconds);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * Get cached location or fetch new one
  * @param {boolean} forceRefresh - Force fetch new location even if cache exists
+ * @param {{ requestPermission?: boolean }} options
  * @returns {Promise<{latitude: number, longitude: number} | null>}
  */
-export const getCachedLocation = async (forceRefresh = false) => {
+export const getCachedLocation = async (forceRefresh = false, { requestPermission = true } = {}) => {
   try {
-    // Request permission first
-    const { status } = await Location.requestForegroundPermissionsAsync();
+    const { status } = requestPermission
+      ? await Location.requestForegroundPermissionsAsync()
+      : await Location.getForegroundPermissionsAsync();
     if (status !== 'granted') {
       await clearLocationCache();
       throw new Error('Location permission is required.');
@@ -39,9 +55,9 @@ export const getCachedLocation = async (forceRefresh = false) => {
     }
 
     // Fetch new location (cache miss or forced refresh)
-    const loc = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
-    });
+    const loc = await withLocationTimeout(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 10000,
+    );
     
     const newLocation = {
       latitude: loc.coords.latitude,
@@ -79,6 +95,7 @@ export const clearLocationCache = async () => {
 
 /**
  * Get cached location without fetching (returns null if not cached or stale)
+ * @param {{ requestPermission?: boolean }} options
  * @returns {Promise<{latitude: number, longitude: number} | null>}
  */
 export const getCachedLocationOnly = async () => {

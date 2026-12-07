@@ -145,12 +145,21 @@ function windows(day, tomorrow) {
 
 function activePrayers(today, tomorrow, now, yesterday) {
   if (!today) return {};
-  const adjacent = [yesterday,today,tomorrow].filter(Boolean);
-  const sequence = adjacent.flatMap(day => NAMES.map(name => ({name,...day.prayers[name]}))).sort((a,b)=>a.time-b.time);
-  const spans = [...Object.entries(windows(yesterday,today)),...Object.entries(windows(today,tomorrow))];
+  const previous = yesterday?.date === offsetDay(today.date, -1) ? yesterday : null;
+  const following = tomorrow?.date === offsetDay(today.date, 1) ? tomorrow : null;
+  const days = [previous, today, following].filter(Boolean);
+  const sequence = days.flatMap(day => NAMES.map(name => ({name, ...day.prayers[name]})));
+  const windowsFor = (day, next) => Object.entries(windows(day, next))
+    .map(([name, window]) => ({ name, date: day.date, ...window }));
+  const spans = [...windowsFor(previous, today), ...windowsFor(today, following), ...windowsFor(following, null)];
+  const currentWindow = spans.find(({start, end}) => start <= now && now < end) || null;
+  const restricted = days.flatMap(day => Object.entries(solarPeriods(day)).map(([name, range]) => ({ name, date: day.date, range })))
+    .find(({range: [start, end]}) => start <= now && now < end) || null;
   return {
-    current: spans.find(([,p])=>p.start<=now && now<p.end)?.[0] || null,
-    next: sequence.find(p=>p.time>now) || null
+    current: currentWindow?.name || null,
+    currentWindow,
+    next: sequence.sort((a, b) => a.time - b.time).find(prayer => prayer.time > now) || null,
+    restricted,
   };
 }
 

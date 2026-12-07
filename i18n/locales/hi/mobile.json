@@ -111,6 +111,7 @@
     "emailBody": "नमस्कार,\n\nमुझे इस बारे में मदद चाहिए:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "मेरे स्थान का उपयोग करें",
     "failedToGetLocationPleaseTryAgain": "स्थान नहीं मिल सका। फिर कोशिश करें।",
     "locationUpdatedSuccessfully": "स्थान अपडेट हो गया।",
     "couldNotDetermineCityNameFromLocation": "स्थान से शहर का नाम पता नहीं चला।",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "फ़ज्र: {{value1}} · इशा: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "वर्तमान नमाज़",
     "failedToGetLocationUsingDefaultLocation": "स्थान नहीं मिल सका। डिफ़ॉल्ट स्थान इस्तेमाल किया जा रहा है।",
     "failedToFetchPrayerTimesPleaseTryAgain": "नमाज़ के समय नहीं मिल सके। फिर कोशिश करें।",
     "readQuran": "क़ुरआन पढ़ें",

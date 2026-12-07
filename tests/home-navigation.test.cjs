@@ -13,11 +13,23 @@ const root = path.resolve(__dirname, '..');
 
 // Use the real NavigationContainer, StackRouter, TabRouter and navigation hooks.
 // Only the native navigator presentation and device/network I/O are replaced.
-function fixture({ initialPlace = null, rtl = false, failSave = false } = {}) {
+function fixture({ initialPlace = null, rtl = false, failSave = false, needsLanguage = false, denyGPS = false, failPlaceSave = false } = {}) {
   const cache = new Map(), storage = new Map(), states = new Map();
-  let place = initialPlace, saves = 0, monthSaves = 0;
+  const placeKey = '@prayer_place_v2';
+  if (initialPlace) storage.set(placeKey, JSON.stringify(initialPlace));
+  let saves = 0, monthSaves = 0, permissionRequests = 0;
+  let rejectPlaceSave = failPlaceSave;
   const colors = { text: '#111', textSecondary: '#666', surface: '#fff', card: '#eee', cardSecondary: '#ddd', border: '#ccc' };
-  const locale = { locale: rtl ? 'ar' : 'en', isRTL: rtl, ready: true, needsChoice: false };
+  const Locale = React.createContext();
+  function LocaleProvider({ children }) {
+    const [needsChoice, setNeedsChoice] = React.useState(needsLanguage);
+    const value = { locale: rtl ? 'ar' : 'en', isRTL: rtl, ready: true, needsChoice, finish: () => setNeedsChoice(false) };
+    return React.createElement(Locale.Provider, { value }, children);
+  }
+  function LanguageChoice() {
+    const { finish } = React.useContext(Locale);
+    return React.createElement('TouchableOpacity', { testID: 'first-language', onPress: finish });
+  }
   const translations = require('../i18n/locales/en/mobile.json');
   const common = require('../i18n/locales/en/common.json');
   const tr = (key, options) => key.split('.').reduce((v,k)=>v?.[k], options?.ns === 'common' ? common : translations) || key;
@@ -38,13 +50,9 @@ function fixture({ initialPlace = null, rtl = false, failSave = false } = {}) {
   const createNativeFreeNavigator = () => core.createNavigatorFactory(Navigator)();
   const native = {
     View:'View',Text:'Text',TextInput:'TextInput',ScrollView:'ScrollView',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ActivityIndicator:'ActivityIndicator',
+    Keyboard:{dismiss(){}},KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},
     StyleSheet:{create:x=>x,hairlineWidth:1},Dimensions:{get:()=>({width:320,height:640})},I18nManager:{isRTL:false},
     AppState:{addEventListener:()=>({remove(){}})},Alert:{alert(){}},
-  };
-  const preferences = {
-    CACHE:'window', currentPrayerPlace:async()=>place, readPlace:async()=>place,
-    savePlace:async value=>{saves++;place=value;},locatePrayerPlace:async()=>({mode:'gps',label:'Vancouver',latitude:49.28,longitude:-123.12}),
-    readMethod:async()=>2,readMadhhab:async()=> 'shafii',placeKey:p=>p.label,
   };
   function makeDay(date) {
     const times={Fajr:'06:00',Sunrise:'07:30',Dhuhr:'12:00',Asr:'14:30',Sunset:'16:30',Maghrib:'16:30',Isha:'18:00'};
@@ -56,7 +64,29 @@ function fixture({ initialPlace = null, rtl = false, failSave = false } = {}) {
     '@react-navigation/stack':{createStackNavigator:createNativeFreeNavigator},
     '@react-navigation/bottom-tabs':{createBottomTabNavigator:createNativeFreeNavigator},
     'react-native-safe-area-context':{SafeAreaProvider:({children})=>children},
-    '@react-native-async-storage/async-storage':{getItem:async k=>storage.get(k)??null,setItem:async(k,v)=>storage.set(k,v)},
+    '@react-native-async-storage/async-storage': {
+      getItem: async key => storage.get(key) ?? null,
+      setItem: async (key, value) => {
+        if (key === placeKey) {
+          if (rejectPlaceSave) { rejectPlaceSave = false; throw Error('storage failed'); }
+          saves++;
+        }
+        storage.set(key, value);
+      },
+      removeItem: async key => storage.delete(key),
+      multiGet: async keys => keys.map(key => [key, storage.get(key) ?? null]),
+      multiRemove: async keys => keys.forEach(key => storage.delete(key)),
+    },
+    'expo-location': {
+      Accuracy: { Balanced: 3 },
+      getForegroundPermissionsAsync: async () => ({ status: denyGPS ? 'denied' : 'granted' }),
+      requestForegroundPermissionsAsync: async () => {
+        permissionRequests++;
+        return { status: denyGPS ? 'denied' : 'granted' };
+      },
+      getCurrentPositionAsync: async () => ({ coords: { latitude: 49.28, longitude: -123.12 } }),
+      reverseGeocodeAsync: async () => [{ city: 'Vancouver' }],
+    },
   };
   const theme = {useTheme:()=>({colors,isDark:false,themeMode:'light'}),ThemeProvider:({children})=>children};
   function load(file) {
@@ -69,14 +99,17 @@ function fixture({ initialPlace = null, rtl = false, failSave = false } = {}) {
       let resolved=path.resolve(path.dirname(file),name);
       if(!path.extname(resolved))resolved+=fs.existsSync(resolved+'.js')?'.js':'/index.js';
       if(resolved.endsWith('/context/ThemeContext.js') || resolved.endsWith('/hooks/useTheme.js'))return theme;
-      if(resolved.endsWith('/context/LocaleContext.js'))return {useAppLocale:()=>locale,LocaleProvider:({children})=>children};
+      if(resolved.endsWith('/context/LocaleContext.js'))return { useAppLocale: () => React.useContext(Locale), LocaleProvider };
       if(resolved.endsWith('/context/DirectoryCountry.js'))return {DirectoryCountryProvider:({children})=>children};
       if(resolved.endsWith('/utils/fontLoader.js'))return {loadArabicFonts:async()=>{}};
-      if(resolved.endsWith('/utils/prayerPreferences.js'))return preferences;
       if(resolved.endsWith('/utils/offlineContent.js'))return {readMonth:async()=>null,savePrayerMonth:async()=>{monthSaves++;if(failSave)throw Error('offline');}};
-      if(resolved.endsWith('/utils/prayerSchedule.cjs'))return {...schedule,fetchDay:async(_p,_m,date)=>makeDay(date)};
+      if(resolved.endsWith('/utils/prayerSchedule.cjs'))return {...schedule,fetchDay:async(place,_method,date)=>{
+        if (place.city === 'Invalid City') throw Error('Unknown city');
+        return makeDay(date);
+      }};
       if(resolved.endsWith('/i18n/index.js'))return {tr,prayerLabel:name=>name,formatDate:d=>d.toISOString().slice(0,10)};
       if(resolved.endsWith('/components/LocalizedPrimitives.js'))return {LocalizedText:'Text',LocalizedTextInput:'TextInput',LocalizedSafeAreaView:'View'};
+      if(resolved.endsWith('/screens/LanguageScreen.js'))return {default:LanguageChoice,__esModule:true};
       if(resolved.includes('/screens/')&&!/\/(PrayerTimesScreen|LocationSettingsScreen|MenuScreen)\.js$/.test(resolved))return {default:function PlaceholderScreen(){return null;},__esModule:true};
       if(/\.(cjs|json)$/.test(resolved))return require(resolved);
       return load(resolved);
@@ -84,7 +117,7 @@ function fixture({ initialPlace = null, rtl = false, failSave = false } = {}) {
     vm.runInThisContext(`(function(require,module,exports){${code}\n})`,{filename:file})(scopedRequire,module,module.exports);
     return module.exports;
   }
-  return {load,states,get place(){return place;},get saves(){return saves;},get monthSaves(){return monthSaves;},makeDay};
+  return {load,states,get place(){return JSON.parse(storage.get(placeKey) || 'null');},get saves(){return saves;},get monthSaves(){return monthSaves;},get permissionRequests(){return permissionRequests;},makeDay};
 }
 const texts = tree => tree.root.findAllByType('Text').map(n=>n.children.filter(c=>typeof c==='string').join('')).join('\n');
 async function mountApp(f) {
@@ -96,17 +129,25 @@ const press = async node => {await act(async()=>{await node.props.onPress();});}
 const pressTab = (tree,name)=>press(tree.root.findAllByType('TabButton').find(n=>n.props.name===name));
 const activeName = state=>state.routes[state.index].name;
 
-test('first-run location setup returns Home and Settings opens its menu, including after re-entry',async()=>{
-  const f=fixture(),tree=await mountApp(f);
+test('new installs choose a language, then save a location before Home mounts',async()=>{
+  const f=fixture({needsLanguage:true}),tree=await mountApp(f);
   try {
-    await press(tree.root.findByProps({testID:'prayer-city'}));
-    assert.equal(activeName(f.states.get('home')),'Location');
-    const update=tree.root.findAllByType('TouchableOpacity').find(n=>n.findAllByType('Text').some(t=>t.children.includes('Update Location')));
-    assert.ok(update,'GPS action is reachable from the city label');
-    await press(update);
+    assert.equal(tree.root.findAllByProps({testID:'location-onboarding'}).length,0);
+    assert.equal(tree.root.findAllByType('TabButton').length,0);
+    await press(tree.root.findByProps({testID:'first-language'}));
+    assert.ok(tree.root.findByProps({testID:'location-onboarding'}));
+    assert.equal(tree.root.findAllByType('TabButton').length,0);
+    assert.equal(f.permissionRequests,0);
+    await press(tree.root.findByProps({testID:'location-use-device'}));
+    assert.equal(f.permissionRequests,1);
     assert.equal(f.saves,1);
     assert.equal(activeName(f.states.get('home')),'HomeMain');
     assert.match(texts(tree),/Vancouver/);
+    assert.ok(tree.root.findByProps({testID:'prayer-start-Fajr'}));
+    await press(tree.root.findByProps({testID:'prayer-city'}));
+    assert.equal(activeName(f.states.get('home')),'Location');
+    await press(tree.root.findByProps({testID:'location-use-device'}));
+    assert.equal(activeName(f.states.get('home')),'HomeMain');
     await pressTab(tree,'Settings');
     assert.equal(activeName(f.states.get('settings')),'SettingsMain');
     const location=tree.root.findAllByType('TouchableOpacity').find(n=>n.findAllByType('Text').some(t=>t.children.includes('Location')));
@@ -116,6 +157,37 @@ test('first-run location setup returns Home and Settings opens its menu, includi
     await pressTab(tree,'Settings');
     assert.equal(activeName(f.states.get('settings')),'SettingsMain');
   } finally {await act(async()=>tree.unmount());}
+});
+
+test('revoked GPS and an unknown city keep onboarding open until a city is verified and saved',async()=>{
+  const f=fixture({initialPlace:{mode:'gps',latitude:49.28,longitude:-123.12},denyGPS:true,failPlaceSave:true});
+  const tree=await mountApp(f);
+  const input=(part,value)=>act(async()=>tree.root.findByProps({testID:'location-'+part+'-input'}).props.onChangeText(value));
+  try {
+    assert.ok(tree.root.findByProps({testID:'location-onboarding'}));
+    assert.equal(f.permissionRequests,0);
+    await press(tree.root.findByProps({testID:'location-use-device'}));
+    assert.equal(f.permissionRequests,1);
+    assert.match(texts(tree),/Failed to get location/);
+    await input('city','Invalid City');
+    await input('country','Bangladesh');
+    await press(tree.root.findByProps({testID:'location-use-city'}));
+    assert.match(texts(tree),/No verified timetable/);
+    assert.equal(f.saves,0);
+    await input('city',' Dhaka ');
+    await press(tree.root.findByProps({testID:'location-use-city'}));
+    assert.match(texts(tree),/Failed to update location/);
+    assert.equal(tree.root.findAllByType('TabButton').length,0);
+    await press(tree.root.findByProps({testID:'location-use-city'}));
+    assert.deepEqual(f.place,{mode:'city',city:'Dhaka',country:'Bangladesh',label:'Dhaka, Bangladesh'});
+    assert.match(texts(tree),/Dhaka, Bangladesh/);
+    assert.equal(f.permissionRequests,1);
+  }finally{await act(async()=>tree.unmount());}
+  const reopened=await mountApp(f);
+  try {
+    assert.equal(reopened.root.findAllByProps({testID:'location-onboarding'}).length,0);
+    assert.equal(activeName(f.states.get('home')),'HomeMain');
+  }finally{await act(async()=>reopened.unmount());}
 });
 
 test('home shows five separate start/end pairs and three restricted intervals in both directions',async()=>{
@@ -143,11 +215,42 @@ test('home shows five separate start/end pairs and three restricted intervals in
 });
 
 test('a failed offline save restores the action for retry',async()=>{
-  const f=fixture({initialPlace:{label:'Vancouver'},failSave:true}),tree=await mountApp(f);
+  const f=fixture({initialPlace:{mode:'city',city:'Vancouver',country:'Canada',label:'Vancouver'},failSave:true}),tree=await mountApp(f);
   try{
     await press(tree.root.findByType('Pressable'));
     assert.equal(tree.root.findByType('Pressable').props.disabled,false);
     await press(tree.root.findByType('Pressable'));
     assert.equal(f.monthSaves,2);
+  }finally{await act(async()=>tree.unmount());}
+});
+
+test('current prayer is called out at home, including overnight and restricted intervals',async(t)=>{
+  const mockNow = t.mock.method(Date,'now',()=>Date.parse('2026-12-18T16:29:00Z'));
+  const location = {mode:'city',city:'Vancouver',country:'Canada',label:'Vancouver'};
+  const f=fixture({initialPlace:location});
+  let tree=await mountApp(f);
+  try {
+    const row=name=>tree.root.findByProps({testID:'prayer-row-'+name});
+    assert.deepEqual(row('Asr').props.accessibilityState,{selected:true});
+    assert.deepEqual(row('sunset').props.accessibilityState,{selected:true});
+    const banner=tree.root.findByProps({testID:'current-prayer'});
+    assert.match(banner.findAllByType('Text').map(node=>node.children.join('')).join(' '),/Current prayer Asr/);
+    await press(tree.root.findByProps({testID:'prayer-previous-day'}));
+    assert.equal(tree.root.findAllByProps({testID:'current-prayer'}).length,0);
+    assert.equal(row('Asr').props.accessibilityState,undefined);
+  }finally{await act(async()=>tree.unmount());}
+  mockNow.mock.mockImplementation(()=>Date.parse('2026-12-18T01:00:00Z'));
+  tree=await mountApp(f);
+  try {
+    const banner=tree.root.findByProps({testID:'current-prayer'});
+    assert.match(banner.findAllByType('Text').map(node=>node.children.join('')).join(' '),/Current prayer Isha/);
+    assert.equal(tree.root.findByProps({testID:'prayer-row-Isha'}).props.accessibilityState,undefined,
+      'the row for the upcoming Isha must not be highlighted while the previous Isha is current');
+  }finally{await act(async()=>tree.unmount());}
+  mockNow.mock.mockImplementation(()=>Date.parse('2026-12-18T07:31:00Z'));
+  tree=await mountApp(f);
+  try {
+    assert.equal(tree.root.findAllByProps({testID:'current-prayer'}).length,0);
+    assert.deepEqual(tree.root.findByProps({testID:'prayer-row-sunrise'}).props.accessibilityState,{selected:true});
   }finally{await act(async()=>tree.unmount());}
 });

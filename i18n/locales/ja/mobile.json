@@ -111,6 +111,7 @@
     "emailBody": "こんにちは。\n\n次の件について教えてください：\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "現在地を使う",
     "failedToGetLocationPleaseTryAgain": "位置情報の取得に失敗しました。もう一度試してください。",
     "locationUpdatedSuccessfully": "位置情報が正常に更新されました。",
     "couldNotDetermineCityNameFromLocation": "場所から都市名を特定できませんでした。",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "ファジュル: {{value1}} · イシャー: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "現在の礼拝",
     "failedToGetLocationUsingDefaultLocation": "位置情報の取得に失敗しました。デフォルトの場所を使用します。",
     "failedToFetchPrayerTimesPleaseTryAgain": "祈りの時間を取得できませんでした。もう一度試してください。",
     "readQuran": "クルアーンを読む",

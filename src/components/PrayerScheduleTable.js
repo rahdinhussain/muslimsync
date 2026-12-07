@@ -1,44 +1,69 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { LocalizedText as Text } from './LocalizedPrimitives';
-import { useTheme } from '../hooks/useTheme';
 import { tr, prayerLabel } from '../i18n';
 import schedule from '../utils/prayerSchedule.cjs';
 
-// Dedicated columns keep both boundaries readable on small screens and in RTL.
-// Times can wrap at larger accessibility sizes instead of being truncated.
-export function PrayerScheduleTable({ ranges, clock, current, periods, restricted = false }) {
-  const { colors } = useTheme();
-  const names = restricted ? ['sunrise', 'zenith', 'sunset'] : schedule.NAMES;
-  return <View style={[styles.table, { backgroundColor: colors.card }]}>
-    <View style={styles.row}>
-      <Text style={[styles.name, styles.label, { color: colors.textSecondary }]}>{restricted ? '' : tr('general.title')}</Text>
-      <Text style={[styles.time, styles.label, { color: colors.textSecondary }]}>{tr('general.start')}</Text>
-      <Text style={[styles.time, styles.label, { color: colors.textSecondary }]}>{tr('general.end')}</Text>
+const icons = {
+  Fajr: 'partly-sunny-outline',
+  Dhuhr: 'sunny-outline',
+  Asr: 'time-outline',
+  Maghrib: 'cloudy-outline',
+  Isha: 'moon-outline',
+  sunrise: 'partly-sunny-outline',
+  zenith: 'sunny-outline',
+  sunset: 'cloudy-outline',
+};
+
+// Keep both boundaries in their own columns and allow labels to wrap.
+export function PrayerScheduleTable({ colors, ranges, clock, current, periods, restricted = false }) {
+  const names = restricted ? ['sunrise', 'zenith', 'sunset'].filter(name => periods[name]) : schedule.NAMES;
+  const activeSurface = restricted ? colors.cautionSoft : colors.accentSoft;
+  const activeInk = restricted ? colors.caution : colors.accent;
+  return (
+    <View style={[styles.table, { backgroundColor: colors.card, borderColor: colors.line }]}>
+      <View style={styles.row}>
+        <Text style={[styles.name, styles.label, { color: colors.muted }]}>{tr(restricted ? 'general.restricted' : 'general.title')}</Text>
+        <Text style={[styles.time, styles.label, { color: colors.muted }]}>{tr('general.start')}</Text>
+        <Text style={[styles.time, styles.label, { color: colors.muted }]}>{tr('general.end')}</Text>
+      </View>
+      {names.map(name => {
+        const [start, end] = restricted ? periods[name] : [ranges[name].start, ranges[name].end];
+        const selected = current === name;
+        const label = restricted ? tr('general.' + name) : prayerLabel(name);
+        return (
+          <View
+            key={name}
+            testID={`prayer-row-${name}`}
+            accessibilityState={selected ? { selected: true } : undefined}
+            style={[styles.row, styles.interval, { borderTopColor: colors.line }, selected && { backgroundColor: activeSurface, borderTopColor: activeSurface }]}
+          >
+            <View style={[styles.name, styles.nameGroup]}>
+              <View style={[styles.icon, { backgroundColor: selected ? activeInk : colors.tile }]}>
+                <Ionicons name={icons[name]} size={15} color={selected ? colors.activeIcon : colors.muted} />
+              </View>
+              <Text style={[styles.value, styles.prayerName, { color: selected ? activeInk : colors.text }, selected && styles.selected]}>{label}</Text>
+            </View>
+            <Text testID={`prayer-start-${name}`} style={[styles.time, styles.value, { color: selected ? activeInk : colors.text }]}>{clock(start)}</Text>
+            <Text testID={`prayer-end-${name}`} style={[styles.time, styles.value, { color: selected ? activeInk : colors.muted }]}>{clock(end)}</Text>
+          </View>
+        );
+      })}
     </View>
-    {names.map(name => {
-      const start = restricted ? periods?.[name]?.[0] : ranges?.[name]?.start;
-      const end = restricted ? periods?.[name]?.[1] : ranges?.[name]?.end;
-      const selected = !restricted && current === name;
-      return <View key={name} testID={`prayer-row-${name}`}
-        style={[styles.row, styles.prayer, { borderTopColor: colors.border }, selected && { backgroundColor: colors.cardSecondary }]}>
-        <Text style={[styles.name, styles.value, { color: colors.text }, selected && styles.selected]}>
-          {selected ? '• ' : ''}{restricted ? tr('general.' + name) : prayerLabel(name)}
-        </Text>
-        <Text testID={`prayer-start-${name}`} style={[styles.time, styles.value, { color: colors.text }]}>{clock(start)}</Text>
-        <Text testID={`prayer-end-${name}`} style={[styles.time, styles.value, { color: colors.text }]}>{clock(end)}</Text>
-      </View>;
-    })}
-  </View>;
+  );
 }
 
 const styles = StyleSheet.create({
-  table: { borderRadius: 16, paddingHorizontal: 12, marginHorizontal: 16, marginBottom: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
-  prayer: { minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
-  name: { width: '34%', paddingEnd: 6 },
-  time: { width: '33%', textAlign: 'center', fontVariant: ['tabular-nums'] },
-  label: { fontSize: 12, fontWeight: '500' },
-  value: { fontSize: 15, fontWeight: '600' },
+  table: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 8, paddingBottom: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, paddingHorizontal: 7 },
+  interval: { minHeight: 47, borderTopWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
+  name: { flex: 1.28, paddingEnd: 5 },
+  nameGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  prayerName: { flex: 1 },
+  time: { flex: 1, paddingHorizontal: 2, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  icon: { width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  label: { fontSize: 12, fontWeight: '600' },
+  value: { fontSize: 14, fontWeight: '600' },
   selected: { fontWeight: '800' },
 });

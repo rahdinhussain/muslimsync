@@ -111,6 +111,7 @@
     "emailBody": "السلام عليكم،\n\nأحتاج إلى مساعدة بشأن:\n\n"
   },
   "locationSettings": {
+    "useMyLocation": "استخدام موقعي",
     "failedToGetLocationPleaseTryAgain": "تعذّر تحديد الموقع. يُرجى المحاولة مجددًا.",
     "locationUpdatedSuccessfully": "تم تحديث الموقع بنجاح!",
     "couldNotDetermineCityNameFromLocation": "تعذّر تحديد اسم المدينة من الموقع.",
@@ -194,6 +195,7 @@
     "fajrValueIshaValue": "الفجر: {{value1}} | العشاء: {{value2}}"
   },
   "prayerTimes": {
+    "currentPrayer": "الصلاة الحالية",
     "failedToGetLocationUsingDefaultLocation": "تعذّر تحديد الموقع. يُستخدم الموقع الافتراضي.",
     "failedToFetchPrayerTimesPleaseTryAgain": "تعذّر جلب مواقيت الصلاة. يُرجى المحاولة مجددًا.",
     "readQuran": "قراءة القرآن",
