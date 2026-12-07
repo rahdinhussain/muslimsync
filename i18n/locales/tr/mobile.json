@@ -416,6 +416,7 @@
     "retry": "Tekrar dene"
   },
   "library": {
+    "allLanguages": "Tüm diller",
     "books": "Kitaplar",
     "read": "Oku",
     "download": "Çevrimdışı kaydet",

@@ -5,7 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { View, ActivityIndicator, I18nManager } from 'react-native';
+import { View, ActivityIndicator, I18nManager, StyleSheet } from 'react-native';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { loadArabicFonts } from './src/utils/fontLoader';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { LocaleProvider, useAppLocale } from './src/context/LocaleContext';
 import { tr } from './src/i18n';
 import LanguageScreen from './src/screens/LanguageScreen';
 import { readUsablePrayerPlace } from './src/utils/prayerPreferences';
+import DuaIcon from './src/components/DuaIcon';
 
 // Screens
 import PrayerTimesScreen from './src/screens/PrayerTimesScreen';
@@ -34,6 +35,20 @@ import BookReaderScreen from './src/screens/BookReaderScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
+
+const tabIcons = {
+  Home: 'home',
+  Quran: 'book',
+  Dhikr: 'heart',
+  Mosques: 'location',
+  Settings: 'settings',
+};
+
+const navigationStyles = StyleSheet.create({
+  bar: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
+  label: { fontSize: 10, fontWeight: '600', marginTop: 1 },
+  icon: { width: 40, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: 13 },
+});
 
 function HomeStack() {
   const { isRTL } = useAppLocale();
@@ -133,46 +148,35 @@ function AppContent() {
       theme={{
         dark: isDark,
         colors: {
-          primary: colors.text,
+          primary: colors.accent,
           background: colors.background,
           card: colors.card,
           text: colors.text,
-          border: 'transparent',
-          notification: colors.text,
+          border: colors.borderVisible,
+          notification: colors.accent,
         },
       }}
     >
       <Tab.Navigator
         key={themeMode} // Force re-render when theme changes
         screenOptions={({ route }) => ({
-          tabBarIcon: ({ focused, color, size }) => {
-            if (route.name === 'Dua') {
-              return <Ionicons name={focused ? 'hand-left' : 'hand-left-outline'} size={size} color={color} />;
-            }
-
-            let iconName;
-
-            if (route.name === 'Home') {
-              iconName = focused ? 'home' : 'home-outline';
-            } else if (route.name === 'Quran') {
-              iconName = focused ? 'book' : 'book-outline';
-            } else if (route.name === 'Dhikr') {
-              iconName = focused ? 'heart' : 'heart-outline';
-            } else if (route.name === 'Mosques') {
-              iconName = focused ? 'location' : 'location-outline';
-            } else if (route.name === 'Settings') {
-              iconName = focused ? 'settings' : 'settings-outline';
-            }
-
-            return <Ionicons name={iconName} size={size} color={color} />;
-          },
-          tabBarActiveTintColor: colors.text,
+          tabBarIcon: ({ focused, color, size }) => (
+            <View testID={route.name === 'Dua' ? 'dua-tab-icon' : undefined}
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+              style={[navigationStyles.icon, focused && { backgroundColor: colors.accentSoft }]}>
+              {route.name === 'Dua'
+                ? <DuaIcon size={Math.min(size, 20)} color={color} />
+                : <Ionicons name={tabIcons[route.name] + (focused ? '' : '-outline')}
+                    size={Math.min(size, 21)} color={color} />}
+            </View>
+          ),
+          tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.textSecondary,
-          tabBarStyle: {
-            backgroundColor: colors.surface,
-            borderTopColor: colors.border,
-            direction: isRTL ? 'rtl' : 'ltr',
-          },
+          tabBarLabelStyle: navigationStyles.label,
+          tabBarStyle: [
+            navigationStyles.bar,
+            { backgroundColor: colors.card, borderTopColor: colors.borderVisible, direction: isRTL ? 'rtl' : 'ltr' },
+          ],
           headerShown: false,
         })}
       >

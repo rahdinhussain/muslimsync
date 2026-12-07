@@ -416,6 +416,7 @@
     "retry": "Réessayer"
   },
   "library": {
+    "allLanguages": "Toutes les langues",
     "books": "Livres",
     "read": "Lire",
     "download": "Enregistrer hors ligne",

@@ -42,7 +42,10 @@ test('a registered country scopes the first page, facets and screens across acco
     '@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({})},'expo-localization':{getLocales:()=>[{regionCode:'CA'}]},
     '@expo/vector-icons':{Ionicons:'icon'},'@react-native-async-storage/async-storage':storage,
     '../hooks/useTheme':{useTheme:()=>({colors:{},isDark:false})},'../i18n':{tr:(k,opt)=>opt?.country?k+' '+opt.country:k},
-    '../components/LocalizedPrimitives':primitives,'./LocaleContext':{useAppLocale:()=>({locale:'en'})},
+    '../components/LocalizedPrimitives':primitives,
+    '../components/ScreenIntro':{ScreenIntro:({title,subtitle})=>React.createElement('view',null,
+      React.createElement('text',null,title),React.createElement('text',null,subtitle))},
+    './LocaleContext':{useAppLocale:()=>({locale:'en'})},
     '../context/LocaleContext':{useAppLocale:()=>({locale:'en'})},'../lib/supabase':{supabase},
     '../utils/prayerPreferences':{readPlace:async()=>null},'../config/directoryCountries.json':require('../src/config/directoryCountries.json')};
   const directory=load('src/context/DirectoryCountry.js',mocks);

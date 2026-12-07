@@ -8,6 +8,7 @@ import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Moda
 
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { ScreenIntro } from '../components/ScreenIntro';
 import { useTheme } from '../hooks/useTheme';
 import { supabase } from '../lib/supabase';
 import { tr } from '../i18n';
@@ -120,25 +121,6 @@ export default function MosqueFinderScreen() {
       flex: 1,
       backgroundColor: colors.surface,
     },
-    header: {
-      backgroundColor: colors.header,
-      padding: 25,
-      paddingTop: 10,
-      borderBottomLeftRadius: 25,
-      borderBottomRightRadius: 25,
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: colors.text,
-      textAlign: 'center',
-      marginBottom: 5,
-    },
-    headerSubtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: 'center',
-    },
     searchContainer: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -184,7 +166,7 @@ export default function MosqueFinderScreen() {
       width: 50,
       height: 50,
       borderRadius: 25,
-      backgroundColor: colors.iconBackground,
+      backgroundColor: colors.accentSoft,
       justifyContent: 'center',
       alignItems: 'center',
       marginEnd: 15,
@@ -324,9 +306,9 @@ export default function MosqueFinderScreen() {
     return (
       <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
         <View style={dynamicStyles.container}>
-          <View style={[dynamicStyles.header, { marginBottom: 0 }]}>
-            <Text style={dynamicStyles.headerTitle}>{tr("directory.inCountry",{country:countryLabel(filterCountry,locale)})}</Text>
-            <Text style={dynamicStyles.headerSubtitle}>{tr("mosqueFinder.loadingMosquesFromSupabase")}</Text>
+          <View style={styles.heroInset}>
+            <ScreenIntro title={tr('directory.inCountry', { country: countryLabel(filterCountry, locale) })}
+              subtitle={tr('mosqueFinder.loadingMosquesFromSupabase')} />
           </View>
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <ActivityIndicator size="large" color={colors.text} />
@@ -340,9 +322,9 @@ export default function MosqueFinderScreen() {
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <View style={dynamicStyles.container}>
-      <View style={dynamicStyles.header}>
-        <Text style={dynamicStyles.headerTitle}>{tr("directory.inCountry",{country:countryLabel(filterCountry,locale)})}</Text>
-        <Text style={dynamicStyles.headerSubtitle}>{tr("mosqueFinder.browseAndFilterMosques")}</Text>
+      <View style={styles.heroInset}>
+        <ScreenIntro title={tr('directory.inCountry', { country: countryLabel(filterCountry, locale) })}
+          subtitle={tr('mosqueFinder.browseAndFilterMosques')} />
       </View>
 
       <View style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:12}}>
@@ -531,7 +513,7 @@ export default function MosqueFinderScreen() {
             <Text style={dynamicStyles.emptyText}>{searchQuery.trim() || filterState || filterCity ? tr("mosqueFinder.noMosquesFound") : tr("directory.empty",{country:countryLabel(filterCountry,locale)})}</Text>
             <Text style={[dynamicStyles.emptyText, { marginTop: 15, fontSize: 14, textAlign: 'center', paddingHorizontal: 30, lineHeight: 22 }]}>{tr("about.visit")}{' '}
               <Text 
-                style={{ color: '#007AFF', textDecorationLine: 'underline' }}
+                style={{ color: colors.accent, textDecorationLine: 'underline' }}
                 onPress={() => Linking.openURL('https://muslimsync.com')}
               >
                 muslimsync.com
@@ -602,6 +584,7 @@ export default function MosqueFinderScreen() {
 }
 
 const styles = StyleSheet.create({
+  heroInset: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 6 },
   searchIcon: {
     marginEnd: 10,
   },

@@ -31,9 +31,15 @@ test('saved PDF survives reopening and airplane mode; partial downloads stay off
   const reopened=await load('src/utils/bookStorage.js',mocks);const saved=(await reopened.savedBooks())[book.id];
   assert.deepEqual(await fs.readFile(local(saved.uri)),full);await reopened.saveBook(book);assert.equal(downloads,2);
   await storage.setItem(reopened.bookPageKey(book.id),'17');
-  const Reader=(await load('src/screens/BookReaderScreen.js',{...mocks,react:React,'react-native-pdf':'pdf','@expo/vector-icons':{Ionicons:'icon'},
-    'react-native':{ActivityIndicator:'spinner',TextInput:'input',View:'view',Pressable:'press',StyleSheet:{create:x=>x}},
-    '../utils/bookStorage':reopened,'../i18n':{tr:k=>k,formatNumber:String},'../hooks/useTheme':{useTheme:()=>({colors:{}})},
+  const { lightColors }=await load('src/theme/colors.js',{});
+  const native={ActivityIndicator:'spinner',TextInput:'input',View:'view',Pressable:'press',StyleSheet:{create:x=>x}};
+  const theme={useTheme:()=>({colors:lightColors})};
+  const icons={Ionicons:'icon'};
+  const intro=await load('src/components/ScreenIntro.js',{react:React,'react-native':native,'@expo/vector-icons':icons,
+    './LocalizedPrimitives':{LocalizedText:'text'},'../hooks/useTheme':theme});
+  const Reader=(await load('src/screens/BookReaderScreen.js',{...mocks,react:React,'react-native-pdf':'pdf','@expo/vector-icons':icons,
+    'react-native':native,'../utils/bookStorage':reopened,'../i18n':{tr:k=>k,formatNumber:String},'../hooks/useTheme':theme,
+    '../components/ScreenIntro':intro,
     '../components/LocalizedPrimitives':{LocalizedText:'text',LocalizedSafeAreaView:'safe'},'../context/LocaleContext':{useAppLocale:()=>({})}})).default;
   let app;const render=async()=>{await act(async()=>{app=create(React.createElement(Reader,{route:{params:{book}},navigation:{}}));});};
   const settle=async()=>{for(let i=0;i<40&&!app.root.findAllByType('pdf').length;i++)await act(()=>new Promise(resolve=>setTimeout(resolve,5)));};

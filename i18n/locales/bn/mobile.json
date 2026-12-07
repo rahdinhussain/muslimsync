@@ -416,6 +416,7 @@
     "retry": "আবার চেষ্টা করুন"
   },
   "library": {
+    "allLanguages": "সব ভাষা",
     "books": "বই",
     "read": "পড়ুন",
     "download": "অফলাইনে রাখুন",

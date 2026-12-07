@@ -1,44 +1,67 @@
+export const heroColors = {
+  background: '#182D4B',
+  text: '#F8FBFF',
+  muted: '#C8D8EE',
+  highlight: '#BBD8FF',
+  border: '#4D6487',
+  halo: '#314C71',
+  chip: '#243D61',
+};
+
 export const lightColors = {
-  background: '#ffffff',
-  surface: '#ffffff',
-  text: '#000000',
-  textSecondary: '#666666',
-  textTertiary: '#999999',
-  primary: '#000000',
-  primaryDark: '#000000',
-  primaryLight: '#000000',
-  header: '#ffffff',
-  card: '#ffffff',
-  cardSecondary: '#f5f5f5', // For secondary card backgrounds
+  background: '#F4F7FC',
+  surface: '#F4F7FC',
+  text: '#18263C',
+  textSecondary: '#465A75',
+  textTertiary: '#586E89',
+  primary: '#2B5687',
+  primaryDark: '#20426A',
+  primaryLight: '#E5EFFD',
+  header: '#F4F7FC',
+  card: '#FFFFFF',
+  cardSecondary: '#EFF4FB',
   border: 'transparent',
-  borderVisible: '#e0e0e0', // For visible borders when needed
-  icon: '#000000',
-  iconBackground: '#f5f5f5', // For icon containers
-  white: '#ffffff',
+  borderVisible: '#D4E0EF',
+  icon: '#223854',
+  iconBackground: '#E8F0FB',
+  accent: '#2B5687',
+  accentSoft: '#E0EDFF',
+  onAccent: '#FFFFFF',
+  caution: '#83440E',
+  cautionSoft: '#FFF1DA',
+  onCaution: '#FFFFFF',
+  white: '#FFFFFF',
   black: '#000000',
-  shadow: '#000000', // Shadow color for light mode
+  shadow: '#172944',
+  hero: heroColors,
 };
 
 export const darkColors = {
-  background: '#0d0d0d', // ~5% brighter than pure black
-  surface: '#0d0d0d', // ~5% brighter than pure black
-  text: '#ffffff',
-  textSecondary: '#b0b0b0',
-  textTertiary: '#808080',
-  primary: '#ffffff',
-  primaryDark: '#ffffff',
-  primaryLight: '#ffffff',
-  header: '#0d0d0d', // ~5% brighter than pure black
-  card: '#262626', // ~15% brighter than background (15% of 255 = ~38)
-  cardSecondary: '#262626', // Same as card for consistency
+  background: '#111824',
+  surface: '#111824',
+  text: '#F3F7FC',
+  textSecondary: '#B8C8DE',
+  textTertiary: '#A4B5CD',
+  primary: '#AFD1FA',
+  primaryDark: '#86B1E5',
+  primaryLight: '#D7E9FF',
+  header: '#111824',
+  card: '#1B2638',
+  cardSecondary: '#243348',
   border: 'transparent',
-  borderVisible: '#333333', // For visible borders when needed
-  icon: '#ffffff',
-  iconBackground: '#262626', // For icon containers (matching card color)
-  white: '#ffffff',
+  borderVisible: '#3B4F6A',
+  icon: '#E3EEFE',
+  iconBackground: '#24354D',
+  accent: '#AFD1FA',
+  accentSoft: '#273F60',
+  onAccent: '#172C49',
+  caution: '#FEDB9F',
+  cautionSoft: '#4D3825',
+  onCaution: '#362314',
+  white: '#FFFFFF',
   black: '#000000',
-  shadow: '#ffffff', // Shadow color for dark mode (light shadow on dark background)
+  shadow: '#040811',
+  hero: heroColors,
 };
 
 export const getColors = (isDark) => (isDark ? darkColors : lightColors);
-

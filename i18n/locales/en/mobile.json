@@ -416,6 +416,7 @@
     "retry": "Try again"
   },
   "library": {
+    "allLanguages": "All languages",
     "books": "Books",
     "read": "Read",
     "download": "Save offline",

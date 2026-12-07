@@ -416,6 +416,7 @@
     "retry": "もう一度試す"
   },
   "library": {
+    "allLanguages": "すべての言語",
     "books": "書籍",
     "read": "読む",
     "download": "オフライン用に保存",

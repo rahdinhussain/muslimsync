@@ -1,7 +1,8 @@
 import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPrimitives';
 import { LocalizedText as Text } from '../components/LocalizedPrimitives';
+import { ScreenIntro, ScreenIntroAction } from '../components/ScreenIntro';
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, AppState, RefreshControl, Dimensions } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, AppState, RefreshControl } from 'react-native';
 
 import {useIsFocused} from '@react-navigation/native';
 import {saveAudio} from '../utils/audioDownload';
@@ -41,9 +42,6 @@ const bundledCategoryIds = {
   "guidance": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a20"
 };
 const AUDIO_DIR = `${FileSystem.documentDirectory}dua_audio/`;
-const { width } = Dimensions.get('window');
-const CARD_MARGIN = 10;
-const CARD_WIDTH = (width - 40 - CARD_MARGIN) / 2; // 40 for container padding, CARD_MARGIN for gap between cards
 
 
 
@@ -328,7 +326,7 @@ const DUA_CATEGORIES = [
   },
 ];
 
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedDua, setSelectedDua] = useState(null);
   const [sound, setSound] = useState(null);
@@ -715,74 +713,41 @@ const DUA_CATEGORIES = [
       flex: 1,
       backgroundColor: colors.surface,
     },
-    header: {
-      backgroundColor: colors.header,
-      padding: 25,
-      paddingTop: 10,
-      borderBottomLeftRadius: 25,
-      borderBottomRightRadius: 25,
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: colors.text,
-      textAlign: 'center',
-      marginBottom: 5,
-    },
-    headerSubtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: 'center',
-    },
     categoryCard: {
       backgroundColor: colors.card,
-      borderRadius: 20,
-      padding: 20,
-      alignItems: 'center',
-      borderWidth: 0,
-      width: CARD_WIDTH,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      borderColor: colors.borderVisible,
+      borderRadius: 18,
+      borderWidth: StyleSheet.hairlineWidth,
+      padding: 13,
+      alignItems: 'flex-start',
+      width: '48.5%',
+      minHeight: 114,
+      gap: 6,
     },
     categoryIconContainer: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: 37,
+      height: 37,
+      borderRadius: 12,
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: 12,
-      backgroundColor: colors.iconBackground,
+      backgroundColor: colors.accentSoft,
     },
     categoryTitle: {
       fontSize: 16,
-      fontWeight: 'bold',
+      fontWeight: '700',
       color: colors.text,
-      marginBottom: 4,
-      textAlign: 'center',
     },
     categoryCount: {
-      fontSize: 12,
+      fontSize: 13,
       color: colors.textSecondary,
-      textAlign: 'center',
     },
     duaCard: {
       backgroundColor: colors.card,
-      borderRadius: 15,
-      padding: 20,
-      marginBottom: 15,
-      borderWidth: 0,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      borderColor: colors.borderVisible,
+      borderRadius: 18,
+      borderWidth: StyleSheet.hairlineWidth,
+      padding: 16,
+      marginBottom: 10,
     },
     duaTitle: {
       fontSize: 18,
@@ -813,40 +778,25 @@ const DUA_CATEGORIES = [
   });
 
   const styles = StyleSheet.create({
+    main: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 24 },
+    headerInset: { paddingHorizontal: 12, paddingTop: 6 },
     categoriesContainer: {
-      padding: 20,
+      width: '100%',
+      maxWidth: 620,
+      alignSelf: 'center',
+      paddingTop: 12,
+      rowGap: 9,
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',
     },
-    backButton: {
-      padding: 5,
-    },
-    categoryHeader: {
-      padding: 20,
-      paddingTop: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    duaList: {
-      flex: 1,
-      padding: 20,
-    },
-    duaHeader: {
-      padding: 20,
-      paddingTop: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    duaContent: {
-      flex: 1,
-      padding: 20,
-    },
+    duaList: { flex: 1 },
+    duaContent: { gap: 4, paddingHorizontal: 12, paddingVertical: 12, width: '100%', maxWidth: 620, alignSelf: 'center' },
     referenceContainer: {
       marginTop: 15,
       paddingTop: 15,
       borderTopWidth: 1,
-      borderTopColor: colors.borderVisible || '#e0e0e0',
+      borderTopColor: colors.borderVisible,
     },
     referenceLabel: {
       fontSize: 12,
@@ -887,16 +837,12 @@ const DUA_CATEGORIES = [
     return (
       <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
         <View style={dynamicStyles.container}>
-          <View style={[styles.duaHeader, { backgroundColor: isDark ? '#1a1a1a' : '#f5f5f5' }]}>
-            <TouchableOpacity
-              onPress={() => setSelectedDua(null)}
-              style={styles.backButton}
-            >
-              <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text style={dynamicStyles.duaTitle}>{selectedDua.title}</Text>
+          <View style={styles.headerInset}>
+            <ScreenIntro title={selectedDua.title} leading={
+              <ScreenIntroAction icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={tr('library.back')} onPress={() => setSelectedDua(null)} />
+            } />
           </View>
-          <ScrollView style={styles.duaContent}>
+          <ScrollView style={styles.duaList} contentContainerStyle={styles.duaContent}>
             <View style={dynamicStyles.duaCard}>
               <Text style={dynamicStyles.duaArabic}>{selectedDua.arabic}</Text>
               <Text style={dynamicStyles.duaTransliteration}>{selectedDua.transliteration}</Text>
@@ -992,16 +938,16 @@ const DUA_CATEGORIES = [
     return (
       <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
         <View style={dynamicStyles.container}>
-          <View style={[styles.categoryHeader, { backgroundColor: isDark ? '#1a1a1a' : '#f5f5f5' }]}>
-            <TouchableOpacity
-              onPress={() => { activeCategory.current=null; setSelectedCategory(null); }}
-              style={styles.backButton}
-            >
-              <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text style={dynamicStyles.categoryTitle}>{selectedCategory.title}</Text>
+          <View style={styles.headerInset}>
+            <ScreenIntro title={selectedCategory.title} leading={
+              <ScreenIntroAction icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={tr('library.back')} onPress={() => {
+                activeCategory.current = null;
+                setSelectedCategory(null);
+              }} />
+            } />
           </View>
-          <ScrollView style={styles.duaList} refreshControl={<RefreshControl refreshing={loadingDuas} onRefresh={()=>setRefreshVersion(n=>n+1)}/>}>
+          <ScrollView style={styles.duaList} contentContainerStyle={styles.duaContent}
+            refreshControl={<RefreshControl refreshing={loadingDuas} onRefresh={()=>setRefreshVersion(n=>n+1)}/>}>
             {loadingDuas ? (
               <View style={{ padding: 20, alignItems: 'center' }}>
                 <ActivityIndicator size="large" color={colors.text} />
@@ -1011,6 +957,7 @@ const DUA_CATEGORIES = [
               selectedCategory.duas.map((dua) => (
                 <TouchableOpacity
                   key={dua.id}
+                  accessibilityRole="button"
                   style={dynamicStyles.duaCard}
                   onPress={() => setSelectedDua(dua)}
                 >
@@ -1033,11 +980,9 @@ const DUA_CATEGORIES = [
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <ScrollView style={dynamicStyles.container} refreshControl={<RefreshControl refreshing={loadingCategories} onRefresh={()=>setRefreshVersion(n=>n+1)}/>}>
-        <View style={dynamicStyles.header}>
-          <Text style={dynamicStyles.headerTitle}>{tr("navigation.duas", { ns: 'common' })}</Text>
-          <Text style={dynamicStyles.headerSubtitle}>{tr("dua.supplicationsForDailyLife")}</Text>
-        </View>
+      <ScrollView style={dynamicStyles.container} contentContainerStyle={styles.main}
+        refreshControl={<RefreshControl refreshing={loadingCategories} onRefresh={()=>setRefreshVersion(n=>n+1)}/>}>
+        <ScreenIntro title={tr('navigation.duas', { ns: 'common' })} subtitle={tr('dua.supplicationsForDailyLife')} />
 
         <View style={styles.categoriesContainer}>
           {loadingCategories && mergedCategories.length === 0 && (
@@ -1049,11 +994,12 @@ const DUA_CATEGORIES = [
           {mergedCategories.map((category) => (
             <TouchableOpacity
               key={category.id}
-              style={[dynamicStyles.categoryCard, { marginBottom: 15 }]}
+              style={dynamicStyles.categoryCard}
+              accessibilityRole="button"
               onPress={() => handleCategorySelect(category)}
             >
               <View style={dynamicStyles.categoryIconContainer}>
-                <Ionicons name={category.icon} size={32} color={colors.text} />
+                <Ionicons name={category.icon} size={22} color={colors.accent} />
               </View>
               <Text style={dynamicStyles.categoryTitle}>{category.title}</Text>
               <Text style={dynamicStyles.categoryCount}>{tr("dua.valueDuas", { value1: category.duaCount !== undefined ? category.duaCount : category.duas ? category.duas.length : '...' })}</Text>

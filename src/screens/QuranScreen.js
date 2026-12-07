@@ -1,4 +1,5 @@
 import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPrimitives';
+import { ScreenIntro, ScreenIntroAction } from '../components/ScreenIntro';
 import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../components/LocalizedPrimitives';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Alert, Share, Platform } from 'react-native';
@@ -39,7 +40,7 @@ const VERSES_PER_PAGE = 20; // Pagination
 export default function QuranScreen() {
   const { locale, isRTL } = useAppLocale();
 
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSurah, setSelectedSurah] = useState(null);
   const [result, setResult] = useState(null);
@@ -262,7 +263,8 @@ export default function QuranScreen() {
 
   const renderSurahItem = ({ item }) => (
     <TouchableOpacity
-      style={[dynamicStyles.surahCard, { backgroundColor: colors.card }]}
+      style={dynamicStyles.surahCard}
+      accessibilityRole="button"
       onPress={() => {
         pendingBookmark.current = null;
         setCurrentPage(1);
@@ -270,7 +272,7 @@ export default function QuranScreen() {
         setSearchQuery('');
       }}
     >
-      <View style={[dynamicStyles.surahNumber, { backgroundColor: colors.iconBackground }]}>
+      <View style={dynamicStyles.surahNumber}>
         <Text style={dynamicStyles.surahNumberText}>{formatNumber(item.number)}</Text>
       </View>
       <View style={styles.surahInfo}>
@@ -300,7 +302,7 @@ export default function QuranScreen() {
               <Ionicons
                 name={isBooked ? 'bookmark' : 'bookmark-outline'}
                 size={20}
-                color={isBooked ? colors.text : colors.textSecondary}
+                color={isBooked ? colors.accent : colors.textSecondary}
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -344,49 +346,17 @@ export default function QuranScreen() {
       flex: 1,
       backgroundColor: colors.surface,
     },
-    header: {
-      backgroundColor: colors.header,
-      padding: 25,
-      paddingTop: 10,
-      borderBottomLeftRadius: 25,
-      borderBottomRightRadius: 25,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: colors.text,
-      marginBottom: 5,
-    },
-    headerSubtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-    },
-    headerActions: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginTop: 10,
-    },
     searchContainer: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.card,
-      marginHorizontal: 20,
-      marginTop: 15,
-      marginBottom: 10,
-      paddingHorizontal: 15,
-      borderRadius: 15,
-      height: 50,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      borderColor: colors.borderVisible,
+      borderWidth: StyleSheet.hairlineWidth,
+      marginHorizontal: 12,
+      marginVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 14,
+      minHeight: 48,
     },
     searchInput: {
       flex: 1,
@@ -396,30 +366,27 @@ export default function QuranScreen() {
     surahCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: 15,
-      padding: 15,
-      marginBottom: 12,
-      marginHorizontal: 20,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      backgroundColor: colors.card,
+      borderColor: colors.borderVisible,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: 16,
+      padding: 12,
+      marginBottom: 8,
+      marginHorizontal: 12,
+      gap: 12,
     },
     surahNumber: {
-      width: 45,
-      height: 45,
-      borderRadius: 22.5,
+      width: 40,
+      height: 40,
+      borderRadius: 12,
       justifyContent: 'center',
       alignItems: 'center',
-      marginEnd: 15,
+      backgroundColor: colors.accentSoft,
     },
     surahNumberText: {
-      color: colors.text,
+      color: colors.accent,
       fontSize: 16,
-      fontWeight: 'bold',
+      fontWeight: '700',
     },
     surahName: {
       fontSize: 18,
@@ -438,51 +405,12 @@ export default function QuranScreen() {
       fontSize: 14,
       color: colors.textSecondary,
     },
-    surahHeader: {
-      backgroundColor: colors.header,
-      padding: 20,
-      paddingTop: 10,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    surahHeaderLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    surahHeaderInfo: {
-      flex: 1,
-      marginStart: 15,
-    },
-    surahHeaderName: {
-      fontSize: 22,
-      fontWeight: 'bold',
-      color: colors.text,
-      marginBottom: 5,
-    },
-    surahHeaderArabic: {
-      writingDirection: 'rtl',
-      fontSize: 18,
-      color: colors.textSecondary,
-    },
-    headerActionButton: {
-      padding: 8,
-      marginStart: 10,
-    },
     bismillah: {
-      backgroundColor: colors.card,
-      padding: 25,
-      borderRadius: 15,
-      marginBottom: 20,
+      backgroundColor: colors.accentSoft,
+      padding: 18,
+      borderRadius: 18,
+      marginBottom: 12,
       alignItems: 'center',
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
     },
     bismillahText: {
       color: colors.text,
@@ -499,16 +427,11 @@ export default function QuranScreen() {
     },
     verseCard: {
       backgroundColor: colors.card,
-      borderRadius: 15,
-      padding: 20,
-      marginBottom: 15,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-      }),
+      borderColor: colors.borderVisible,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 10,
     },
     verseArabicBase: {
       color: colors.text,
@@ -536,13 +459,13 @@ export default function QuranScreen() {
     verseNumberContainer: {
       width: 35,
       height: 35,
-      borderRadius: 17.5,
-      backgroundColor: colors.iconBackground,
+      borderRadius: 11,
+      backgroundColor: colors.accentSoft,
       justifyContent: 'center',
       alignItems: 'center',
     },
     verseNumber: {
-      color: colors.text,
+      color: colors.accent,
       fontSize: 14,
       fontWeight: 'bold',
     },
@@ -556,15 +479,8 @@ export default function QuranScreen() {
       paddingHorizontal: 15,
       paddingVertical: 8,
       marginHorizontal: 5,
-      borderRadius: 8,
-      backgroundColor: colors.card,
-      ...(isDark ? {} : {
-        shadowColor: colors.shadow,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
-        elevation: 2,
-      }),
+      borderRadius: 12,
+      backgroundColor: colors.accentSoft,
     },
     paginationButtonDisabled: {
       opacity: 0.5,
@@ -597,32 +513,16 @@ export default function QuranScreen() {
     return (
       <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
         <View style={dynamicStyles.container}>
-          <View style={[dynamicStyles.surahHeader, { backgroundColor: colors.cardSecondary }]}>
-            <View style={dynamicStyles.surahHeaderLeft}>
-              <TouchableOpacity
-                onPress={() => {
-                  setSelectedSurah(null);
-                  setSearchQuery('');
-                }}
-                style={styles.backButton}
-              >
-                <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-              </TouchableOpacity>
-              <View style={dynamicStyles.surahHeaderInfo}>
-                <Text style={dynamicStyles.surahHeaderName}>{selectedSurah.name}</Text>
-                <Text style={dynamicStyles.surahHeaderArabic}>{selectedSurah.nameArabic}</Text>
-              </View>
-            </View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr('library.download')} disabled={savingChapter}
-              style={dynamicStyles.headerActionButton} onPress={downloadSurah}>
-              {savingChapter?<ActivityIndicator size="small" color={colors.text}/>:<Ionicons name="download-outline" size={23} color={colors.text}/>}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={dynamicStyles.headerActionButton}
-              onPress={() => setShowSettingsDrawer(true)}
-            >
-              <Ionicons name="menu" size={24} color={colors.text} />
-            </TouchableOpacity>
+          <View style={styles.headerInset}>
+            <ScreenIntro title={selectedSurah.name} subtitle={selectedSurah.nameArabic} subtitleDirection="rtl" leading={
+              <ScreenIntroAction icon={isRTL ? 'arrow-forward' : 'arrow-back'} label={tr('library.back')} onPress={() => {
+                setSelectedSurah(null);
+                setSearchQuery('');
+              }} />
+            }>
+              <ScreenIntroAction icon="download-outline" label={tr('library.download')} loading={savingChapter} onPress={downloadSurah} />
+              <ScreenIntroAction icon="options-outline" label={tr('quranSettingsDrawer.quranSettings')} onPress={() => setShowSettingsDrawer(true)} />
+            </ScreenIntro>
           </View>
 
           <View style={dynamicStyles.searchContainer}>
@@ -652,11 +552,11 @@ export default function QuranScreen() {
               <Text style={[styles.loadingText, { color: colors.text, marginTop: 20, fontSize: 18 }]}>{tr("quran.versesNotLoaded")}</Text>
               <Text style={[styles.loadingText, { color: colors.textSecondary, marginTop: 10, textAlign: 'center', paddingHorizontal: 40 }]}>{tr("quran.tapTheButtonBelowToLoadVersesFrom")}</Text>
               <TouchableOpacity
-                style={[dynamicStyles.loadButton, { backgroundColor: colors.text, marginTop: 20 }]}
+                style={[dynamicStyles.loadButton, { backgroundColor: colors.accent, marginTop: 20 }]}
                 onPress={() => setReload(v => v + 1)}
               >
-                <Ionicons name="refresh" size={20} color={colors.background} />
-                <Text style={[dynamicStyles.loadButtonText, { color: colors.background }]}>{tr("quran.loadVerses")}</Text>
+                <Ionicons name="refresh" size={20} color={colors.onAccent} />
+                <Text style={[dynamicStyles.loadButtonText, { color: colors.onAccent }]}>{tr("quran.loadVerses")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -793,20 +693,11 @@ export default function QuranScreen() {
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <View style={dynamicStyles.container}>
-        <View style={dynamicStyles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={dynamicStyles.headerTitle}>{tr("quran.theHolyQuran")}</Text>
-            <Text style={dynamicStyles.headerSubtitle}>{tr("quran.valueSurahs", { value1: SURAHS.length })}</Text>
-          </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr("quran.bookmarksValue", {value1: bookmarks.length})} onPress={() => setShowBookmarks(true)} style={{padding: 8}}>
-            <Ionicons name="bookmarks-outline" size={26} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setShowSettingsDrawer(true)}
-            style={{ padding: 8, marginStart: 10 }}
-          >
-            <Ionicons name="menu" size={28} color={colors.text} />
-          </TouchableOpacity>
+        <View style={styles.headerInset}>
+          <ScreenIntro title={tr('quran.theHolyQuran')} subtitle={tr('quran.valueSurahs', { value1: SURAHS.length })}>
+            <ScreenIntroAction icon="bookmarks-outline" label={tr('quran.bookmarksValue', { value1: bookmarks.length })} onPress={() => setShowBookmarks(true)} />
+            <ScreenIntroAction icon="options-outline" label={tr('quranSettingsDrawer.quranSettings')} onPress={() => setShowSettingsDrawer(true)} />
+          </ScreenIntro>
         </View>
 
         <View style={dynamicStyles.searchContainer}>
@@ -935,20 +826,11 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingBottom: 20,
   },
-  versesList: {
-    padding: 20,
-    paddingBottom: 20,
-  },
+  versesList: { paddingHorizontal: 12, paddingBottom: 24 },
   surahInfo: {
     flex: 1,
   },
-  backButton: {
-    marginEnd: 15,
-    padding: 5,
-  },
-  surahHeaderInfo: {
-    flex: 1,
-  },
+  headerInset: { paddingHorizontal: 12, paddingTop: 6 },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',

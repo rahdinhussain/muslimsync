@@ -8,6 +8,7 @@ import { View, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert, Platfor
 
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { ScreenIntro, ScreenIntroAction } from '../components/ScreenIntro';
 import { useTheme } from '../hooks/useTheme';
 import { supabase } from '../lib/supabase';
 import { format, addDays, subDays, isToday } from 'date-fns';
@@ -43,42 +44,6 @@ export default function MosqueScheduleScreen({ route }) {
       marginTop: 50,
       fontSize: 16,
       color: colors.textSecondary,
-    },
-    header: {
-      backgroundColor: colors.header,
-      padding: 30,
-      paddingTop: 10,
-      alignItems: 'center',
-      borderBottomLeftRadius: 30,
-      borderBottomRightRadius: 30,
-    },
-    backButton: {
-      position: 'absolute',
-      start: 15,
-      top: 15,
-      padding: 5,
-      zIndex: 1,
-    },
-    mosqueIconContainer: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      backgroundColor: colors.iconBackground,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: 15,
-    },
-    mosqueName: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      color: colors.text,
-      textAlign: 'center',
-      marginBottom: 8,
-    },
-    mosqueAddress: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: 'center',
     },
     actionButton: {
       flexDirection: 'row',
@@ -371,15 +336,10 @@ export default function MosqueScheduleScreen({ route }) {
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <ScrollView style={dynamicStyles.container}>
-      <View style={dynamicStyles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={dynamicStyles.backButton}
-        >
-          <Ionicons name={isRTL ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={dynamicStyles.mosqueName}>{mosque.name}</Text>
-        <Text style={dynamicStyles.mosqueAddress}>{fullAddress}</Text>
+      <View style={styles.heroInset}>
+        <ScreenIntro title={mosque.name} subtitle={fullAddress}
+          leading={<ScreenIntroAction icon={isRTL ? 'chevron-forward' : 'chevron-back'}
+            label={tr('library.back')} onPress={() => navigation.goBack()} />} />
       </View>
 
       <View style={styles.actionsContainer}>
@@ -552,6 +512,7 @@ export default function MosqueScheduleScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
+  heroInset: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 6 },
   actionsContainer: {
     flexDirection: 'row',
     paddingVertical: 10,

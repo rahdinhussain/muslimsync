@@ -5,39 +5,29 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LocalizedSafeAreaView as SafeAreaView, LocalizedText as Text } from '../components/LocalizedPrimitives';
 import { OfflineButton } from '../components/OfflineButton';
+import DuaIcon from '../components/DuaIcon';
 import { PrayerScheduleTable } from '../components/PrayerScheduleTable';
 import { useAppLocale } from '../context/LocaleContext';
 import { useTheme } from '../hooks/useTheme';
+import { heroColors as hero } from '../theme/colors';
 import { formatDate, prayerLabel, tr } from '../i18n';
 import { readMonth, savePrayerMonth } from '../utils/offlineContent';
 import { CACHE, currentPrayerPlace, placeKey, readMadhhab, readMethod } from '../utils/prayerPreferences';
 import schedule from '../utils/prayerSchedule.cjs';
-
-const light = {
-  surface: '#F2F6F3', card: '#FFFFFF', text: '#172B24', muted: '#4D6258', line: '#CBDBD2',
-  tile: '#EAF2ED', accent: '#0C5F49', accentSoft: '#D8F2E7', activeIcon: '#FFFFFF',
-  caution: '#794313', cautionSoft: '#FFF0D7',
-};
-const dark = {
-  surface: '#101916', card: '#1A2822', text: '#F0F7F2', muted: '#B2C9BC', line: '#354E42',
-  tile: '#233A30', accent: '#A6E5CC', accentSoft: '#254A3D', activeIcon: '#1B2A22',
-  caution: '#FFE0A8', cautionSoft: '#493622',
-};
-const hero = { background: '#0F382C', text: '#FAFFFC', muted: '#C2DED0', gold: '#FFE5AE', line: '#416457' };
 
 const quickActions = [
   { title: 'library.books', icon: 'library-outline', screen: 'Settings', params: { screen: 'Books', initial: false } },
   { title: 'prayerTimes.readQuran', icon: 'book-outline', screen: 'Quran' },
   { title: 'navigation.dhikr', namespace: 'common', icon: 'heart-outline', screen: 'Dhikr' },
   { title: 'prayerTimes.qibla', icon: 'compass-outline', screen: 'Qibla' },
-  { title: 'navigation.duas', namespace: 'common', icon: 'hand-left-outline', screen: 'Dua' },
+  { title: 'navigation.duas', namespace: 'common', Icon: DuaIcon, screen: 'Dua' },
   { title: 'mosqueFinder.findMosques', icon: 'location-outline', screen: 'Mosques' },
 ];
 
 export default function PrayerTimesScreen() {
   const { locale, isRTL } = useAppLocale();
   const navigation = useNavigation();
-  const { isDark } = useTheme();
+  const { colors } = useTheme();
   const focused = useIsFocused();
   const [revision, setRevision] = useState(0);
   const [refreshRequest, setRefreshRequest] = useState(0);
@@ -71,7 +61,6 @@ export default function PrayerTimesScreen() {
   const nextPrayer = active.next;
   const hasRestrictions = Object.keys(periods).length > 0;
   const cityName = place?.label || place?.city;
-  const palette = isDark ? dark : light;
   const refresh = () => setRevision(value => value + 1);
   const reloadTimes = () => {
     setRefreshRequest(value => value + 1);
@@ -146,17 +135,17 @@ export default function PrayerTimesScreen() {
 
   if (!settings) {
     return (
-      <SafeAreaView style={[styles.screen, { backgroundColor: palette.surface }]} edges={['top']}>
+      <SafeAreaView style={[styles.screen, { backgroundColor: colors.surface }]} edges={['top']}>
         <View style={styles.loading}>
-          <ActivityIndicator size="large" color={palette.accent} />
-          <Text style={{ color: palette.muted }}>{tr('mosqueSchedule.loadingPrayerTimes')}</Text>
+          <ActivityIndicator size="large" color={colors.accent} />
+          <Text style={{ color: colors.textSecondary }}>{tr('mosqueSchedule.loadingPrayerTimes')}</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: palette.surface }]} edges={['top']}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.surface }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           <View style={styles.hero}>
@@ -170,7 +159,7 @@ export default function PrayerTimesScreen() {
                 onPress={openLocation}
                 style={styles.cityButton}
               >
-                <Ionicons name="location-outline" size={17} color={hero.gold} />
+                <Ionicons name="location-outline" size={17} color={hero.highlight} />
                 <Text style={styles.cityText} numberOfLines={2}>{cityName || tr('settings.location', { ns: 'common' })}</Text>
                 <Ionicons name="chevron-down" size={13} color={hero.muted} />
               </TouchableOpacity>
@@ -242,58 +231,58 @@ export default function PrayerTimesScreen() {
 
           {place && (validDay ? (
             <View style={styles.section}>
-              <PrayerScheduleTable colors={palette} ranges={ranges} clock={clock} current={currentWindow?.date === day ? currentWindow.name : null} />
-              {hasRestrictions && <PrayerScheduleTable colors={palette} restricted periods={periods} clock={clock}
+              <PrayerScheduleTable colors={colors} ranges={ranges} clock={clock} current={currentWindow?.date === day ? currentWindow.name : null} />
+              {hasRestrictions && <PrayerScheduleTable colors={colors} restricted periods={periods} clock={clock}
                 current={active.restricted?.date === day ? active.restricted.name : null} />}
-              {(matching?.offline || place.lastKnown) && <Text style={[styles.caption, { color: palette.muted }]}>{tr('prayerTimes.savedSchedule')}</Text>}
+              {(matching?.offline || place.lastKnown) && <Text style={[styles.caption, { color: colors.textSecondary }]}>{tr('prayerTimes.savedSchedule')}</Text>}
             </View>
           ) : (
-            <View accessibilityLiveRegion="polite" style={[styles.message, { backgroundColor: palette.card, borderColor: palette.line }]}>
-              {pending && <ActivityIndicator color={palette.accent} />}
-              <Text style={[styles.messageText, { color: palette.muted }]}>{tr(pending ? 'mosqueSchedule.loadingPrayerTimes' : 'prayerTimes.noVerifiedTimes')}</Text>
+            <View accessibilityLiveRegion="polite" style={[styles.message, { backgroundColor: colors.card, borderColor: colors.borderVisible }]}>
+              {pending && <ActivityIndicator color={colors.accent} />}
+              <Text style={[styles.messageText, { color: colors.textSecondary }]}>{tr(pending ? 'mosqueSchedule.loadingPrayerTimes' : 'prayerTimes.noVerifiedTimes')}</Text>
               {!pending && <TouchableOpacity accessibilityRole="button" style={styles.iconButton} onPress={reloadTimes}>
-                <Text style={[styles.linkText, { color: palette.accent }]}>{tr('actions.retry', { ns: 'common' })}</Text>
+                <Text style={[styles.linkText, { color: colors.accent }]}>{tr('actions.retry', { ns: 'common' })}</Text>
               </TouchableOpacity>}
             </View>
           ))}
 
           <View style={styles.section}>
-            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: palette.text }]}>{tr('prayerTimes.quickActions')}</Text>
+            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{tr('prayerTimes.quickActions')}</Text>
             <View style={styles.actionGrid}>
-              {quickActions.map(({ title, namespace, icon, screen, params }) => (
+              {quickActions.map(({ title, namespace, icon, Icon = Ionicons, screen, params }) => (
                 <TouchableOpacity key={title} accessibilityRole="button"
-                  style={[styles.action, { backgroundColor: palette.card, borderColor: palette.line }]}
+                  style={[styles.action, { backgroundColor: colors.card, borderColor: colors.borderVisible }]}
                   onPress={() => navigation.navigate(screen, params)}>
-                  <View style={[styles.actionIcon, { backgroundColor: palette.tile }]}>
-                    <Ionicons name={icon} size={21} color={palette.accent} />
+                  <View style={[styles.actionIcon, { backgroundColor: colors.iconBackground }]}>
+                    <Icon name={icon} size={21} color={colors.accent} />
                   </View>
-                  <Text style={[styles.actionText, { color: palette.text }]}>{tr(title, { ns: namespace })}</Text>
+                  <Text style={[styles.actionText, { color: colors.text }]}>{tr(title, { ns: namespace })}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
 
-          {place && <View style={[styles.settingsCard, { borderColor: palette.line, backgroundColor: palette.card }]}>
+          {place && <View style={[styles.settingsCard, { borderColor: colors.borderVisible, backgroundColor: colors.card }]}>
             <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('PrayerTimeCalculation')} style={styles.settingsLink}>
-              <Ionicons name="options-outline" size={18} color={palette.accent} />
-              <Text style={[styles.linkText, styles.settingsLabel, { color: palette.text }]}>{tr('general.school')} · {tr('general.' + (madhhab || 'shafii'))}</Text>
-              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={palette.muted} />
+              <Ionicons name="options-outline" size={18} color={colors.accent} />
+              <Text style={[styles.linkText, styles.settingsLabel, { color: colors.text }]}>{tr('general.school')} · {tr('general.' + (madhhab || 'shafii'))}</Text>
+              <Ionicons name={isRTL ? 'chevron-back' : 'chevron-forward'} size={16} color={colors.textSecondary} />
             </TouchableOpacity>
             {validDay && <>
               <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(value => !value)}
-                style={[styles.settingsLink, styles.detailsLink, { borderTopColor: palette.line }]}>
-                <Ionicons name="information-circle-outline" size={18} color={palette.accent} />
-                <Text style={[styles.linkText, styles.settingsLabel, { color: palette.text }]}>{tr('general.method')}</Text>
-                <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={palette.muted} />
+                style={[styles.settingsLink, styles.detailsLink, { borderTopColor: colors.borderVisible }]}>
+                <Ionicons name="information-circle-outline" size={18} color={colors.accent} />
+                <Text style={[styles.linkText, styles.settingsLabel, { color: colors.text }]}>{tr('general.method')}</Text>
+                <Ionicons name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSecondary} />
               </TouchableOpacity>
               {showDetails && <View style={styles.details}>
-                <Text style={[styles.caption, { color: palette.muted }]}>{[validDay.zone, validDay.method].filter(Boolean).join(' · ')}</Text>
-                <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.range')}</Text>
-                {Object.entries(night).map(([label, time]) => <Text key={label} style={[styles.caption, { color: palette.muted }]}>{tr('general.' + label)} · {clock(time)}</Text>)}
-                {madhhab === 'maliki' && <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.malikiNote')}</Text>}
-                <Text style={[styles.caption, { color: palette.muted }]}>{tr('general.guidance')}</Text>
+                <Text style={[styles.caption, { color: colors.textSecondary }]}>{[validDay.zone, validDay.method].filter(Boolean).join(' · ')}</Text>
+                <Text style={[styles.caption, { color: colors.textSecondary }]}>{tr('general.range')}</Text>
+                {Object.entries(night).map(([label, time]) => <Text key={label} style={[styles.caption, { color: colors.textSecondary }]}>{tr('general.' + label)} · {clock(time)}</Text>)}
+                {madhhab === 'maliki' && <Text style={[styles.caption, { color: colors.textSecondary }]}>{tr('general.malikiNote')}</Text>}
+                <Text style={[styles.caption, { color: colors.textSecondary }]}>{tr('general.guidance')}</Text>
               </View>}
-              {validDay.polar && <Text style={[styles.caption, styles.polar, { color: palette.caution, backgroundColor: palette.cautionSoft }]}>{tr('general.polar')}</Text>}
+              {validDay.polar && <Text style={[styles.caption, styles.polar, { color: colors.caution, backgroundColor: colors.cautionSoft }]}>{tr('general.polar')}</Text>}
             </>}
           </View>}
         </View>
@@ -309,7 +298,7 @@ const styles = StyleSheet.create({
   section: { gap: 8 },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10, padding: 20 },
   hero: { borderRadius: 24, overflow: 'hidden', backgroundColor: hero.background, paddingHorizontal: 13 },
-  heroHalo: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: '#345B4D', top: -67, end: -115 },
+  heroHalo: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: hero.halo, top: -67, end: -115 },
   innerHalo: { width: 220, height: 220, borderRadius: 110, top: -47, end: -95 },
   toolbar: { flexDirection: 'row', alignItems: 'center' },
   cityButton: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -321,16 +310,16 @@ const styles = StyleSheet.create({
   headline: { color: hero.text, fontSize: 28, fontWeight: '800' },
   timing: { gap: 2 },
   heroLabel: { color: hero.muted, fontSize: 13, fontWeight: '500' },
-  currentLabel: { color: hero.gold, fontSize: 13, fontWeight: '800' },
-  highlightTime: { color: hero.gold, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  currentLabel: { color: hero.highlight, fontSize: 13, fontWeight: '800' },
+  highlightTime: { color: hero.highlight, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   nextRow: { flexDirection: 'row', alignItems: 'center', minHeight: 22, gap: 6 },
   nextLabel: { flex: 1 },
   nextTime: { color: hero.text, fontSize: 13, fontWeight: '700', flexShrink: 1, fontVariant: ['tabular-nums'] },
-  dateControls: { borderTopColor: hero.line, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center' },
+  dateControls: { borderTopColor: hero.border, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center' },
   dateLabel: { color: hero.text, flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '600' },
   todayButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 },
-  todayText: { color: hero.gold, fontSize: 12, fontWeight: '800' },
-  locationAction: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, backgroundColor: hero.gold, borderRadius: 12, paddingHorizontal: 12, marginVertical: 6 },
+  todayText: { color: hero.highlight, fontSize: 12, fontWeight: '800' },
+  locationAction: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, backgroundColor: hero.highlight, borderRadius: 12, paddingHorizontal: 12, marginVertical: 6 },
   locationText: { color: hero.background, fontSize: 14, fontWeight: '800', flexShrink: 1 },
   caption: { fontSize: 13, lineHeight: 19 },
   message: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },

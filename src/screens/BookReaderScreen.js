@@ -7,6 +7,7 @@ import { LocalizedText as Text, LocalizedSafeAreaView as SafeAreaView } from '..
 import { tr, formatNumber } from '../i18n';
 import { useTheme } from '../hooks/useTheme';
 import { useAppLocale } from '../context/LocaleContext';
+import { ScreenIntroAction } from '../components/ScreenIntro';
 import { bookPageKey, bookUrl, savedBooks } from '../utils/bookStorage';
 
 export default function BookReaderScreen({route,navigation}) {
@@ -39,8 +40,11 @@ export default function BookReaderScreen({route,navigation}) {
       style={[styles.control,{opacity:disabled ? 0.35 : 1}]}><Ionicons name={icon} size={23} color={colors.text}/></Pressable>;
   }
   return <SafeAreaView edges={['top','bottom']} style={{flex:1,backgroundColor:colors.surface}}>
-    <View style={styles.row}>{control(isRTL?'chevron-forward':'chevron-back',tr('library.back'),()=>navigation.goBack())}
-      <Text numberOfLines={2} style={{flex:1,color:colors.text,fontWeight:'600'}}>{book.title}</Text></View>
+    <View style={[styles.row, styles.header, {backgroundColor: colors.hero.background}]}>
+      <ScreenIntroAction icon={isRTL ? 'chevron-forward' : 'chevron-back'}
+        label={tr('library.back')} onPress={() => navigation.goBack()} />
+      <Text accessibilityRole="header" numberOfLines={2} style={[styles.title, {color: colors.hero.text}]}>{book.title}</Text>
+    </View>
     {failed ? <View style={styles.center}><Text style={{color:colors.text}}>{tr('library.error')}</Text>
       {control('refresh',tr('library.refresh'),()=>retry(n=>n+1))}</View>
     : source ? <Pdf key={book.id+attempt} ref={ref} source={source} page={initial} trustAllCerts={false} fitPolicy={0}
@@ -63,5 +67,5 @@ export default function BookReaderScreen({route,navigation}) {
     </View>}
   </SafeAreaView>;
 }
-const styles=StyleSheet.create({row:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:8,paddingVertical:4},
+const styles=StyleSheet.create({header:{paddingVertical:6,paddingHorizontal:12},title:{flex:1,fontSize:16,fontWeight:'700'},row:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:8,paddingVertical:4},
   control:{width:44,height:44,alignItems:'center',justifyContent:'center'},center:{flex:1,alignItems:'center',justifyContent:'center',gap:12}});

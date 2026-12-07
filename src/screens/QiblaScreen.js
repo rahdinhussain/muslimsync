@@ -3,6 +3,7 @@ import {Animated, AppState, Easing, Pressable, ScrollView, StyleSheet, useWindow
 import {useIsFocused} from '@react-navigation/native';
 import * as Location from 'expo-location';
 import {Ionicons,MaterialCommunityIcons} from '@expo/vector-icons';
+import { ScreenIntro, ScreenIntroAction } from '../components/ScreenIntro';
 import {LocalizedSafeAreaView as SafeAreaView, LocalizedText as Text} from '../components/LocalizedPrimitives';
 import {useAppLocale} from '../context/LocaleContext';
 import {useTheme} from '../hooks/useTheme';
@@ -10,13 +11,13 @@ import {formatNumber,tr} from '../i18n';
 import compass from '../utils/qibla.cjs';
 
 export default function QiblaScreen({navigation}) {
-  const {colors,isDark}=useTheme(), {isRTL}=useAppLocale(), focused=useIsFocused();
+  const {colors}=useTheme(), {isRTL}=useAppLocale(), focused=useIsFocused();
   const {width}=useWindowDimensions();
   const [active,setActive]=useState(AppState.currentState!=='background');
   const [revision,setRevision]=useState(0),[position,setPosition]=useState(null),[failure,setFailure]=useState(false);
   const [quality,setQuality]=useState(0);
   const rotation=useRef(new Animated.Value(0)).current;
-  const accent=isDark?'#9ed5b9':'#245c49';
+  const { accent } = colors;
   useEffect(()=>{
     const sub=AppState.addEventListener('change',s=>setActive(s==='active'));
     return ()=>sub.remove();
@@ -65,13 +66,11 @@ export default function QiblaScreen({navigation}) {
   const textColor={color:colors.text};
   return <SafeAreaView edges={['top']} style={{flex:1,backgroundColor:colors.surface}}>
     <ScrollView contentContainerStyle={{padding:20,gap:16,alignItems:'center'}}>
-      <View style={{flexDirection:'row',alignItems:'center',alignSelf:'stretch',gap:10}}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('library.back')} hitSlop={10} onPress={()=>navigation.goBack()}>
-          <Ionicons name={isRTL?'chevron-forward':'chevron-back'} size={25} color={colors.text}/></Pressable>
-        <Text style={[textColor,{fontSize:26,fontWeight:'700'}]}>{tr('qibla.qiblaDirection')}</Text>
-      </View>
+      <ScreenIntro title={tr('qibla.qiblaDirection')}
+        leading={<ScreenIntroAction icon={isRTL ? 'chevron-forward' : 'chevron-back'}
+          label={tr('library.back')} onPress={() => navigation.goBack()} />} />
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{direction:'ltr',height:size,width:size,borderRadius:size/2,
-        backgroundColor:isDark?'#172e26':'#edf4ed',borderColor:accent,borderWidth:1,alignItems:'center',justifyContent:'center',marginTop:8}}>
+        backgroundColor:colors.accentSoft,borderColor:accent,borderWidth:1,alignItems:'center',justifyContent:'center',marginTop:8}}>
         <Animated.View style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',transform:[{rotate:showNeedle?rotate:'0deg'}]}]}>
           {Array.from({length:36},(_,i)=><View key={i} style={[StyleSheet.absoluteFill,{alignItems:'center',transform:[{rotate:(i*10)+'deg'}]}]}>
             <View style={{width:i%3===0?2:1,height:i%3===0?12:6,marginTop:7,backgroundColor:accent}}/>
@@ -84,7 +83,7 @@ export default function QiblaScreen({navigation}) {
             <MaterialCommunityIcons name="navigation" size={42} color={accent} style={{position:'absolute',top:size*.18}}/>
           </View>}
         </Animated.View>
-        <View style={{backgroundColor:accent,padding:10,borderRadius:30}}><MaterialCommunityIcons name="cube-outline" color="#fff" size={22}/></View>
+        <View style={{backgroundColor:accent,padding:10,borderRadius:30}}><MaterialCommunityIcons name="cube-outline" color={colors.onAccent} size={22}/></View>
       </View>
       {position && bearing!=null && <Text style={{fontSize:31,fontWeight:'700',color:accent}}>{tr('library.bearing',{angle:formatNumber(Math.round(bearing)%360)})}</Text>}
       <Text accessibilityLiveRegion="polite" style={{color:colors.textSecondary,textAlign:'center',lineHeight:23,maxWidth:380}}>

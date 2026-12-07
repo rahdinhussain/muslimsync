@@ -77,9 +77,7 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
     }
   }
 
-  const primary = isDark ? '#65D7B5' : '#126852';
-  const foreground = isDark ? '#102A23' : '#FFFFFF';
-  const tint = isDark ? '#17352D' : '#E5F4EE';
+  const { accent: primary, onAccent: foreground, accentSoft: tint } = colors;
   const frame = { borderColor: colors.borderVisible || colors.border };
   const text = { color: colors.text };
   const muted = { color: colors.textSecondary };

@@ -416,6 +416,7 @@
     "retry": "다시 시도"
   },
   "library": {
+    "allLanguages": "모든 언어",
     "books": "도서",
     "read": "읽기",
     "download": "오프라인 저장",

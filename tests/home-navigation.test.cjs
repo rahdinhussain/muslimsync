@@ -13,13 +13,12 @@ const root = path.resolve(__dirname, '..');
 
 // Use the real NavigationContainer, StackRouter, TabRouter and navigation hooks.
 // Only the native navigator presentation and device/network I/O are replaced.
-function fixture({ initialPlace = null, rtl = false, failSave = false, needsLanguage = false, denyGPS = false, failPlaceSave = false } = {}) {
+function fixture({ initialPlace = null, rtl = false, dark = false, failSave = false, needsLanguage = false, denyGPS = false, failPlaceSave = false } = {}) {
   const cache = new Map(), storage = new Map(), states = new Map();
   const placeKey = '@prayer_place_v2';
   if (initialPlace) storage.set(placeKey, JSON.stringify(initialPlace));
   let saves = 0, monthSaves = 0, permissionRequests = 0;
   let rejectPlaceSave = failPlaceSave;
-  const colors = { text: '#111', textSecondary: '#666', surface: '#fff', card: '#eee', cardSecondary: '#ddd', border: '#ccc' };
   const Locale = React.createContext();
   function LocaleProvider({ children }) {
     const [needsChoice, setNeedsChoice] = React.useState(needsLanguage);
@@ -59,7 +58,7 @@ function fixture({ initialPlace = null, rtl = false, failSave = false, needsLang
     return {date,zone:'UTC',latitude:49.28,method:'Test method',prayers:Object.fromEntries(Object.entries(times).map(([name,wall])=>[name,{wall,time:Date.parse(date+'T'+wall+':00Z'),offset:0}]))};
   }
   const mocks = {
-    'react-native':native,'@expo/vector-icons':{Ionicons:'Icon'},'expo-status-bar':{StatusBar:()=>null},
+    'react-native':native,'@expo/vector-icons':{Ionicons:'Icon',FontAwesome6:'Icon'},'expo-status-bar':{StatusBar:()=>null},
     '@react-navigation/native':{...core,NavigationContainer:core.BaseNavigationContainer},
     '@react-navigation/stack':{createStackNavigator:createNativeFreeNavigator},
     '@react-navigation/bottom-tabs':{createBottomTabNavigator:createNativeFreeNavigator},
@@ -88,7 +87,14 @@ function fixture({ initialPlace = null, rtl = false, failSave = false, needsLang
       reverseGeocodeAsync: async () => [{ city: 'Vancouver' }],
     },
   };
-  const theme = {useTheme:()=>({colors,isDark:false,themeMode:'light'}),ThemeProvider:({children})=>children};
+  const theme = {
+    useTheme: () => ({
+      colors: load(path.join(root, 'src/theme/colors.js')).getColors(dark),
+      isDark: dark,
+      themeMode: dark ? 'dark' : 'light',
+    }),
+    ThemeProvider: ({children}) => children,
+  };
   function load(file) {
     if(cache.has(file))return cache.get(file).exports;
     const module={exports:{}};cache.set(file,module);
@@ -253,4 +259,43 @@ test('current prayer is called out at home, including overnight and restricted i
     assert.equal(tree.root.findAllByProps({testID:'current-prayer'}).length,0);
     assert.deepEqual(tree.root.findByProps({testID:'prayer-row-sunrise'}).props.accessibilityState,{selected:true});
   }finally{await act(async()=>tree.unmount());}
+});
+
+test('home uses the shared navy palette and keeps active intervals readable in both themes and directions',async(t)=>{
+  t.mock.method(Date,'now',()=>Date.parse('2026-12-18T16:29:00Z'));
+  const location = {mode:'city',city:'Vancouver',country:'Canada',label:'Vancouver'};
+  const style = node => Object.assign({},...[node.props.style].flat(Infinity));
+  const luminance = hex => {
+    const values = hex.slice(1).match(/.{2}/g).map(x=>parseInt(x,16) / 255)
+      .map(value=>value<=0.04045 ? value/12.92 : ((value+0.055)/1.055)**2.4);
+    return values[0]*0.2126+values[1]*0.7152+values[2]*0.0722;
+  };
+  const contrast = (a,b) => {
+    const [lo,hi]=[luminance(a),luminance(b)].sort((i,j)=>i-j);
+    return (hi+0.05)/(lo+0.05);
+  };
+  for(const dark of [false,true]){
+    for(const rtl of [false,true]){
+      const f=fixture({initialPlace:location,dark,rtl});
+      const tree=await mountApp(f);
+      const colors=f.load(path.join(root,'src/theme/colors.js')).getColors(dark);
+      try{
+        assert.ok(tree.root.findAll(node=>style(node).backgroundColor===colors.hero.background).length>0);
+        const active=tree.root.findByProps({testID:'prayer-row-Asr'});
+        const caution=tree.root.findByProps({testID:'prayer-row-sunset'});
+        assert.equal(style(active).backgroundColor,colors.accentSoft);
+        assert.equal(style(caution).backgroundColor,colors.cautionSoft);
+        assert.notEqual(colors.accentSoft,colors.cautionSoft);
+        assert.ok(contrast(colors.accent,colors.accentSoft)>=4.5);
+        assert.ok(contrast(colors.onAccent,colors.accent)>=4.5);
+        assert.ok(contrast(colors.caution,colors.cautionSoft)>=4.5);
+        assert.ok(contrast(colors.onCaution,colors.caution)>=4.5);
+        assert.ok(contrast(colors.hero.text,colors.hero.background)>=4.5);
+        assert.ok(contrast(colors.hero.muted,colors.hero.background)>=4.5);
+        assert.ok(contrast(colors.hero.highlight,colors.hero.background)>=4.5);
+        assert.ok(contrast(colors.textSecondary,colors.card)>=4.5);
+        assert.ok(tree.root.findAllByType('TabButton').some(tab=>tab.props.name==='Dua'));
+      }finally{await act(async()=>tree.unmount());}
+    }
+  }
 });

@@ -21,12 +21,13 @@ export function PrayerScheduleTable({ colors, ranges, clock, current, periods, r
   const names = restricted ? ['sunrise', 'zenith', 'sunset'].filter(name => periods[name]) : schedule.NAMES;
   const activeSurface = restricted ? colors.cautionSoft : colors.accentSoft;
   const activeInk = restricted ? colors.caution : colors.accent;
+  const activeIcon = restricted ? colors.onCaution : colors.onAccent;
   return (
-    <View style={[styles.table, { backgroundColor: colors.card, borderColor: colors.line }]}>
+    <View style={[styles.table, { backgroundColor: colors.card, borderColor: colors.borderVisible }]}>
       <View style={styles.row}>
-        <Text style={[styles.name, styles.label, { color: colors.muted }]}>{tr(restricted ? 'general.restricted' : 'general.title')}</Text>
-        <Text style={[styles.time, styles.label, { color: colors.muted }]}>{tr('general.start')}</Text>
-        <Text style={[styles.time, styles.label, { color: colors.muted }]}>{tr('general.end')}</Text>
+        <Text style={[styles.name, styles.label, { color: colors.textSecondary }]}>{tr(restricted ? 'general.restricted' : 'general.title')}</Text>
+        <Text style={[styles.time, styles.label, { color: colors.textSecondary }]}>{tr('general.start')}</Text>
+        <Text style={[styles.time, styles.label, { color: colors.textSecondary }]}>{tr('general.end')}</Text>
       </View>
       {names.map(name => {
         const [start, end] = restricted ? periods[name] : [ranges[name].start, ranges[name].end];
@@ -37,16 +38,16 @@ export function PrayerScheduleTable({ colors, ranges, clock, current, periods, r
             key={name}
             testID={`prayer-row-${name}`}
             accessibilityState={selected ? { selected: true } : undefined}
-            style={[styles.row, styles.interval, { borderTopColor: colors.line }, selected && { backgroundColor: activeSurface, borderTopColor: activeSurface }]}
+            style={[styles.row, styles.interval, { borderTopColor: colors.borderVisible }, selected && { backgroundColor: activeSurface, borderTopColor: activeSurface }]}
           >
             <View style={[styles.name, styles.nameGroup]}>
-              <View style={[styles.icon, { backgroundColor: selected ? activeInk : colors.tile }]}>
-                <Ionicons name={icons[name]} size={15} color={selected ? colors.activeIcon : colors.muted} />
+              <View style={[styles.icon, { backgroundColor: selected ? activeInk : colors.iconBackground }]}>
+                <Ionicons name={icons[name]} size={15} color={selected ? activeIcon : colors.textSecondary} />
               </View>
               <Text style={[styles.value, styles.prayerName, { color: selected ? activeInk : colors.text }, selected && styles.selected]}>{label}</Text>
             </View>
             <Text testID={`prayer-start-${name}`} style={[styles.time, styles.value, { color: selected ? activeInk : colors.text }]}>{clock(start)}</Text>
-            <Text testID={`prayer-end-${name}`} style={[styles.time, styles.value, { color: selected ? activeInk : colors.muted }]}>{clock(end)}</Text>
+            <Text testID={`prayer-end-${name}`} style={[styles.time, styles.value, { color: selected ? activeInk : colors.textSecondary }]}>{clock(end)}</Text>
           </View>
         );
       })}
