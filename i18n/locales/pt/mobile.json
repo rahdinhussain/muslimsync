@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Sem horário verificado para esta data e área.",
     "useCity": "Usar esta cidade",
     "country": "País",
-    "areaDisclosure": "Para calcular os horários de oração, o AlAdhan recebe a cidade e o país ou, se escolher a localização do dispositivo, as coordenadas arredondadas a duas casas decimais."
+    "areaDisclosure": "O Open-Meteo pesquisa a cidade, o estado ou a província e o país que você informar. O AlAdhan calcula os horários de oração da região escolhida. As coordenadas do dispositivo são arredondadas para duas casas decimais."
   },
   "qibla": {
     "qiblaDirection": "Direção da qibla",

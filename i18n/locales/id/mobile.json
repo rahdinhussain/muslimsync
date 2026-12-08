@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Belum ada jadwal terverifikasi untuk tanggal dan wilayah ini.",
     "useCity": "Gunakan kota ini",
     "country": "Negara",
-    "areaDisclosure": "Untuk menghitung waktu salat, AlAdhan menerima kota dan negara Anda. Jika Anda memilih lokasi perangkat, koordinat dibulatkan hingga dua angka desimal."
+    "areaDisclosure": "Open-Meteo mencari kota, negara bagian atau provinsi, dan negara yang Anda masukkan. AlAdhan menghitung waktu salat untuk lokasi yang dipilih. Koordinat perangkat dibulatkan hingga dua angka desimal."
   },
   "qibla": {
     "qiblaDirection": "Arah kiblat",

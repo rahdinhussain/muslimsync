@@ -58,7 +58,7 @@
     "athan": "अज़ान",
     "iqama": "इक़ामत",
     "nextPrayer": "अगली नमाज़",
-    "today": "आज"
+    "today": "आज", "tomorrow": "कल"
   },
   "status": {
     "loading": "लोड हो रहा है…",

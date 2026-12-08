@@ -58,7 +58,7 @@
     "athan": "Ezan",
     "iqama": "Kamet",
     "nextPrayer": "Sıradaki namaz",
-    "today": "Bugün"
+    "today": "Bugün", "tomorrow": "Yarın"
   },
   "status": {
     "loading": "Yükleniyor…",

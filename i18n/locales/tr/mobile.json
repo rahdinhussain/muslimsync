@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Bu tarih ve bölge için doğrulanmış vakit bilgisi yok.",
     "useCity": "Bu şehri kullan",
     "country": "Ülke",
-    "areaDisclosure": "Namaz vakitleri için AlAdhan’a şehir ve ülke bilginiz iletilir. Cihaz konumunu seçerseniz koordinatlar iki ondalık basamağa yuvarlanarak gönderilir."
+    "areaDisclosure": "Open-Meteo girdiğiniz şehri, eyaleti veya ili ve ülkeyi arar. AlAdhan seçilen bölge için namaz vakitlerini hesaplar. Cihaz koordinatları iki ondalık basamağa yuvarlanır."
   },
   "qibla": {
     "qiblaDirection": "Kıble yönü",

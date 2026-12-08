@@ -18,7 +18,7 @@
   },
   "prayers": {
     "fajr": "Fajr", "sunrise": "Sunrise", "dhuhr": "Dhuhr", "asr": "Asr", "maghrib": "Maghrib",
-    "isha": "Isha", "jumuah": "Jumu’ah", "athan": "Adhan", "iqama": "Iqamah", "nextPrayer": "Next prayer", "today": "Today"
+    "isha": "Isha", "jumuah": "Jumu’ah", "athan": "Adhan", "iqama": "Iqamah", "nextPrayer": "Next prayer", "today": "Today", "tomorrow": "Tomorrow"
   },
   "status": { "loading": "Loading…", "error": "Something went wrong", "noResults": "No results found", "offline": "Offline", "saving": "Saving…", "saved": "Saved", "unknown": "Unknown" },
   "settings": { "language": "Language", "theme": "Appearance", "location": "Location", "prayerCalculation": "Prayer time calculation", "about": "About Muslim Sync", "help": "Help & Support" },

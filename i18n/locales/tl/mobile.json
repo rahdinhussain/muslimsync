@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Walang na-verify na timetable para sa petsa at lugar na ito.",
     "useCity": "Gamitin ang lungsod na ito",
     "country": "Bansa",
-    "areaDisclosure": "Para sa mga oras ng pagdarasal, matatanggap ng AlAdhan ang lungsod at bansang pinili mo. Kung lokasyon ng device ang pinili mo, mga coordinate na ni-round sa dalawang decimal ang ipapadala."
+    "areaDisclosure": "Hinahanap ng Open-Meteo ang lungsod, estado o lalawigan, at bansang inilagay mo. Kinakalkula ng AlAdhan ang oras ng pagdarasal para sa napiling lugar. Nira-round sa dalawang decimal ang mga coordinate ng device."
   },
   "qibla": {
     "qiblaDirection": "Direksyon ng Qibla",

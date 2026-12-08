@@ -58,7 +58,7 @@
     "athan": "Adhan",
     "iqama": "Iqama",
     "nextPrayer": "Nächstes Gebet",
-    "today": "Heute"
+    "today": "Heute", "tomorrow": "Morgen"
   },
   "status": {
     "loading": "Wird geladen …",

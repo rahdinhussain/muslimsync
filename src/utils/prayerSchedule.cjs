@@ -22,8 +22,10 @@ function migrateMethod(stored, legacy) {
 function providerDate(key) { return key.split('-').reverse().join('-'); }
 
 function urlFor(place, method, key, madhhab = 'shafii') {
-  const cityMode = place.city && place.country;
-  const params = cityMode ? { city: place.city, country: place.country } : { latitude: place.latitude, longitude: place.longitude };
+  const cityMode = place.city && place.country && !(Number.isFinite(place.latitude) && Number.isFinite(place.longitude));
+  const params = cityMode
+    ? { city: place.city, country: place.country, ...(place.state ? { state: place.state } : {}) }
+    : { latitude: place.latitude, longitude: place.longitude };
   const query = Object.entries({ ...params, ...(method === -1 ? {} : { method }), ...(place.timezonestring ? { timezonestring: place.timezonestring } : {}), school: madhhab === 'hanafi' ? 1 : 0, latitudeAdjustmentMethod: 3, iso8601: true }).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
   return 'https://api.aladhan.com/v1/' + (cityMode ? 'timingsByCity/' : 'timings/') + providerDate(key) + '?' + query;
 }

@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Für dieses Datum und Gebiet gibt es keinen bestätigten Fahrplan.",
     "useCity": "Nutzen Sie diese Stadt",
     "country": "Land",
-    "areaDisclosure": "Für die Gebetszeiten erhält AlAdhan deine Stadt und dein Land. Wählst du den Gerätestandort, werden die Koordinaten auf zwei Nachkommastellen gerundet und übermittelt."
+    "areaDisclosure": "Open-Meteo sucht nach der eingegebenen Stadt, dem Bundesland oder der Provinz und dem Land. AlAdhan berechnet die Gebetszeiten für den gewählten Ort. Gerätekoordinaten werden auf zwei Nachkommastellen gerundet."
   },
   "qibla": {
     "qiblaDirection": "Gebetsrichtung",

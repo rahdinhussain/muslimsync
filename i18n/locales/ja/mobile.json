@@ -212,7 +212,7 @@
     "noVerifiedTimes": "この日付とエリアには確認済みの時刻表がありません。",
     "useCity": "この街を利用する",
     "country": "国",
-    "areaDisclosure": "礼拝時刻を計算するため、AlAdhan に都市名と国名を送信します。端末の位置情報を選ぶと、小数点以下2桁に丸めた座標を送信します。"
+    "areaDisclosure": "Open-Meteo は、入力した都市、州・県、国を検索します。AlAdhan は選択した地域の礼拝時刻を計算します。端末の座標は小数点以下2桁に丸められます。"
   },
   "qibla": {
     "qiblaDirection": "キブラの方角",

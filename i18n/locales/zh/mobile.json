@@ -212,7 +212,7 @@
     "noVerifiedTimes": "该日期和地区没有经过验证的时间表。",
     "useCity": "使用这个城市",
     "country": "国家",
-    "areaDisclosure": "计算礼拜时间时，AlAdhan 会收到您选择的城市和国家。如果使用设备位置，它会收到保留两位小数的经纬度。"
+    "areaDisclosure": "Open-Meteo 会查找您输入的城市、州或省及国家。AlAdhan 会计算所选地区的礼拜时间。设备经纬度会四舍五入至小数点后两位。"
   },
   "qibla": {
     "qiblaDirection": "礼拜朝向",

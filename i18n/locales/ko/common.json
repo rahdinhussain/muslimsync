@@ -58,7 +58,7 @@
     "athan": "아잔",
     "iqama": "이까마",
     "nextPrayer": "다음 기도",
-    "today": "오늘"
+    "today": "오늘", "tomorrow": "내일"
   },
   "status": {
     "loading": "불러오는 중…",

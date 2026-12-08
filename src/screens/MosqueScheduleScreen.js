@@ -27,6 +27,13 @@ export default function MosqueScheduleScreen({ route }) {
   const [prayerTimes, setPrayerTimes] = useState(null);
   const [loadingPrayerTimes, setLoadingPrayerTimes] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = addDays(today, 1);
+  const selectedDay = format(selectedDate, 'yyyy-MM-dd');
+  const publishedSource = prayerTimes?._feed?.url;
+  const awqatSource = typeof publishedSource === 'string' && /^https:\/\/(?:www\.)?awqat\.net\/masjid\/[\w-]+\/?$/.test(publishedSource)
+    ? publishedSource : null;
 
 
   const [savedMonth,setSavedMonth]=useState(null),[revision,setRevision]=useState(0);
@@ -185,41 +192,23 @@ export default function MosqueScheduleScreen({ route }) {
     const ctrl = new AbortController();
     setLoadingPrayerTimes(true);
     setPrayerTimes(null);
-    const date = format(selectedDate,'yyyy-MM-dd');
+    const date = selectedDay;
     (async()=>{
-      const saved=await readMonth(country+'/'+mosque.id,date);
+      const saved=await readMonth(country+'/'+mosque.id,date).catch(() => null);
       if(!live)return;
       setSavedMonth(saved ? date.slice(0,7) : null);
-      if(saved){setPrayerTimes(saved[date]||null);setLoadingPrayerTimes(false);return;}
-      await supabase.from('mosque_prayer_times').select('times').eq('mosque_id',mosque.id).eq('date',date)
-      .abortSignal(ctrl.signal).maybeSingle().then(({data}) => {
-        if (live) {setPrayerTimes(data?.times || null);setLoadingPrayerTimes(false);}
-      }, () => {if (live) setLoadingPrayerTimes(false);});
+      if (saved?.[date]) {
+        setPrayerTimes(saved[date]);
+        setLoadingPrayerTimes(false);
+      }
+      const {data, error} = await supabase.from('mosque_prayer_times').select('times')
+        .eq('mosque_id',mosque.id).eq('date',date).abortSignal(ctrl.signal).maybeSingle();
+      if (!live) return;
+      if (!error && data?.times) setPrayerTimes(data.times);
+      setLoadingPrayerTimes(false);
     })().catch(()=>{if(live)setLoadingPrayerTimes(false);});
     return () => {live=false;ctrl.abort();};
-  },[selectedDate,mosque?.id,country,revision]);
-
-  const hasPreviousDate = () => {
-    // Always allow going to previous day (no restrictions)
-    return true;
-  };
-
-  const hasNextDate = () => {
-    // Always allow going to next day (no restrictions)
-    return true;
-  };
-
-  const goToPreviousDate = () => {
-    // Navigate to previous calendar day
-    const previousDay = subDays(selectedDate, 1);
-    setSelectedDate(previousDay);
-  };
-
-  const goToNextDate = () => {
-    // Navigate to next calendar day
-    const nextDay = addDays(selectedDate, 1);
-    setSelectedDate(nextDay);
-  };
+  },[selectedDay,mosque?.id,country,revision]);
 
   const handleCall = async () => {
     if (!mosque.phone) return;
@@ -367,42 +356,59 @@ export default function MosqueScheduleScreen({ route }) {
       <View style={styles.scheduleContainer}>
         <View style={styles.scheduleHeader}>
         <Text style={dynamicStyles.sectionTitle}>{tr("mosqueSchedule.prayerSchedule")}</Text>
+          <View style={styles.scheduleShortcuts}>
+            {[[today, 'today'], [tomorrow, 'tomorrow']].map(([date, label]) => {
+              const active = selectedDay === format(date, 'yyyy-MM-dd');
+              return (
+                <TouchableOpacity key={label} accessibilityRole="button" accessibilityState={{selected: active}}
+                  testID={`mosque-schedule-${label}`} onPress={() => setSelectedDate(date)}
+                  style={[styles.scheduleShortcut, {backgroundColor: active ? colors.accent : colors.cardSecondary}]}>
+                  <Text style={{color: active ? colors.onAccent : colors.text, fontWeight: '600'}}>
+                    {tr(`prayers.${label}`, {ns: 'common'})}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
           {selectedDate && (
             <View style={styles.dateNavigation}>
               <TouchableOpacity
-                onPress={goToPreviousDate}
-                disabled={!hasPreviousDate()}
+                onPress={() => setSelectedDate(date => subDays(date, 1))}
                 style={[
                   styles.dateNavButton,
                   { backgroundColor: colors.cardSecondary },
-                  !hasPreviousDate() && styles.dateNavButtonDisabled
                 ]}
               >
                 <Ionicons 
                   name={isRTL ? 'chevron-forward' : 'chevron-back'}
                   size={20} 
-                  color={hasPreviousDate() ? colors.text : colors.textSecondary} 
+                  color={colors.text}
                 />
               </TouchableOpacity>
               <Text style={[styles.dateText, { color: colors.text }]}>
                 {formatDate(selectedDate, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
               </Text>
               <TouchableOpacity
-                onPress={goToNextDate}
-                disabled={!hasNextDate()}
+                onPress={() => setSelectedDate(date => addDays(date, 1))}
                 style={[
                   styles.dateNavButton,
                   { backgroundColor: colors.cardSecondary },
-                  !hasNextDate() && styles.dateNavButtonDisabled
                 ]}
               >
                 <Ionicons 
                   name={isRTL ? 'chevron-back' : 'chevron-forward'}
                   size={20} 
-                  color={hasNextDate() ? colors.text : colors.textSecondary} 
+                  color={colors.text}
                 />
               </TouchableOpacity>
             </View>
+          )}
+          {awqatSource && (
+            <TouchableOpacity accessibilityRole="link" onPress={() => Linking.openURL(awqatSource).catch(() => {})}
+              style={styles.sourceLink}>
+              <Ionicons name="open-outline" size={16} color={colors.accent} />
+              <Text style={{color: colors.accent}}>Awqat.net</Text>
+            </TouchableOpacity>
           )}
         </View>
 
@@ -525,12 +531,15 @@ const styles = StyleSheet.create({
   scheduleHeader: {
     marginBottom: 15,
   },
+  scheduleShortcuts: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  scheduleShortcut: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 12 },
+  sourceLink: { flexDirection: 'row', gap: 6, alignItems: 'center', alignSelf: 'flex-start', paddingVertical: 8 },
   dateNavigation: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
-    gap: 15,
+    gap: 8,
   },
   dateNavButton: {
     width: 40,
@@ -539,13 +548,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  dateNavButtonDisabled: {
-    opacity: 0.5,
-  },
   dateText: {
     fontSize: 16,
     fontWeight: '600',
-    minWidth: 200,
+    flexShrink: 1,
     textAlign: 'center',
   },
   prayerInfo: {

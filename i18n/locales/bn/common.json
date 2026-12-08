@@ -18,7 +18,7 @@
   },
   "prayers": {
     "fajr": "ফজর", "sunrise": "সূর্যোদয়", "dhuhr": "যোহর", "asr": "আসর", "maghrib": "মাগরিব",
-    "isha": "এশা", "jumuah": "জুমা", "athan": "আজান", "iqama": "ইকামত", "nextPrayer": "পরবর্তী নামাজ", "today": "আজ"
+    "isha": "এশা", "jumuah": "জুমা", "athan": "আজান", "iqama": "ইকামত", "nextPrayer": "পরবর্তী নামাজ", "today": "আজ", "tomorrow": "আগামীকাল"
   },
   "status": { "loading": "লোড হচ্ছে…", "error": "কিছু একটা সমস্যা হয়েছে", "noResults": "কোনো ফলাফল পাওয়া যায়নি", "offline": "অফলাইন", "saving": "সংরক্ষণ করা হচ্ছে…", "saved": "সংরক্ষিত", "unknown": "অজানা" },
   "settings": { "language": "ভাষা", "theme": "চেহারা", "location": "অবস্থান", "prayerCalculation": "নামাজের সময় গণনা", "about": "Muslim Sync পরিচিতি", "help": "সাহায্য ও সহায়তা" },

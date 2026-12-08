@@ -10,6 +10,45 @@ async function load(file,mocks) {
   new Function('module','exports','require',code)(mod,mod.exports,id=>id in mocks?mocks[id]:require(id));
   return mod.exports;
 }
+
+test('mosque Tomorrow opens the exact next date and refreshes an already saved month', async () => {
+  const {addDays, format} = require('date-fns');
+  const {lightColors} = await load('src/theme/colors.js', {});
+  const nextDate = format(addDays(new Date(), 1), 'yyyy-MM-dd');
+  const requested = [];
+  const native = {View:'view',ScrollView:'scroll',TouchableOpacity:'press',ActivityIndicator:'spinner',StyleSheet:{create:x=>x}};
+  const supabase = {from: () => {
+    let date;
+    const query = {
+      select: () => query, abortSignal: () => query,
+      eq(field, value) { if (field === 'date') date = value; return query; },
+      async maybeSingle() {
+        requested.push(date);
+        return {data: date === nextDate ? {times:{fajr:{athan:'07:05',iqama:'07:25'}}} : null};
+      },
+    };
+    return query;
+  }};
+  const Screen = (await load('src/screens/MosqueScheduleScreen.js', {
+    'react-native':native, '@expo/vector-icons':{Ionicons:'icon'}, '@react-navigation/native':{useNavigation:()=>({})},
+    '../components/ScreenIntro':{ScreenIntro:'intro',ScreenIntroAction:'action'},
+    '../components/OfflineButton':{OfflineButton:'offline'},
+    '../components/LocalizedPrimitives':{LocalizedSafeAreaView:'safe',LocalizedText:'text'},
+    '../context/DirectoryCountry':{useDirectoryCountry:()=> 'CA'},
+    '../context/LocaleContext':{useAppLocale:()=>({locale:'en',isRTL:false})},
+    '../hooks/useTheme':{useTheme:()=>({colors:lightColors})}, '../lib/supabase':{supabase},
+    '../utils/offlineContent':{readMonth:async()=>({[nextDate]:{fajr:{athan:'03:15'}}})},
+    '../i18n':{tr:key=>key,prayerLabel:key=>key,formatDate:()=>'',formatPrayerTime:String,formatNumber:String},
+  })).default;
+  let app;
+  await act(async () => { app = create(React.createElement(Screen, {route:{params:{mosque:{id:'m1',name:'Test',country_code:'CA'}}}})); });
+  await act(async () => { app.root.findByProps({testID:'mosque-schedule-tomorrow'}).props.onPress(); });
+  assert.equal(requested.at(-1), nextDate);
+  assert.ok(app.root.findAllByType('text').some(node => node.children.includes('07:05')));
+  assert.equal(app.root.findByProps({testID:'mosque-schedule-tomorrow'}).props.accessibilityState.selected, true);
+  await act(async () => app.unmount());
+});
+
 test('saved PDF survives reopening and airplane mode; partial downloads stay off the shelf',async t=>{
   const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'muslimsync-books-'));t.after(()=>fs.rm(tmp,{force:true,recursive:true}));
   const local=uri=>uri.replace('file://',''),values=new Map(),storage={getItem:async k=>values.get(k)||null,setItem:async(k,v)=>values.set(k,v)};

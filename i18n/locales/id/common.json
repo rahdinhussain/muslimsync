@@ -58,7 +58,7 @@
     "athan": "Azan",
     "iqama": "Ikamah",
     "nextPrayer": "Salat berikutnya",
-    "today": "Hari ini"
+    "today": "Hari ini", "tomorrow": "Besok"
   },
   "status": {
     "loading": "Memuat…",

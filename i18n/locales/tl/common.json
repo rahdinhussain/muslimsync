@@ -58,7 +58,7 @@
     "athan": "Adhan",
     "iqama": "Iqamah",
     "nextPrayer": "Susunod na pagdarasal",
-    "today": "Ngayong araw"
+    "today": "Ngayong araw", "tomorrow": "Bukas"
   },
   "status": {
     "loading": "Naglo-load…",

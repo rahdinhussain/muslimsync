@@ -8,17 +8,19 @@ const React = require('react');
 const { act, create } = require('react-test-renderer');
 const core = require('@react-navigation/core');
 const schedule = require('../src/utils/prayerSchedule.cjs');
+const compass = require('../src/utils/qibla.cjs');
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const root = path.resolve(__dirname, '..');
 
 // Use the real NavigationContainer, StackRouter, TabRouter and navigation hooks.
 // Only the native navigator presentation and device/network I/O are replaced.
-function fixture({ initialPlace = null, rtl = false, dark = false, failSave = false, needsLanguage = false, denyGPS = false, failPlaceSave = false } = {}) {
+function fixture({ initialPlace = null, rtl = false, dark = false, failSave = false, needsLanguage = false, denyGPS = false, failPlaceSave = false, platform = 'ios', sensorState = 'missing' } = {}) {
   const cache = new Map(), storage = new Map(), states = new Map();
+  const sensorListeners = new Map();
   const placeKey = '@prayer_place_v2';
   if (initialPlace) storage.set(placeKey, JSON.stringify(initialPlace));
-  let saves = 0, monthSaves = 0, permissionRequests = 0;
-  let rejectPlaceSave = failPlaceSave;
+  let saves = 0, monthSaves = 0, permissionRequests = 0, geocodingRequests = 0;
+  let rejectPlaceSave = failPlaceSave, geocodingOffline = false;
   const Locale = React.createContext();
   function LocaleProvider({ children }) {
     const [needsChoice, setNeedsChoice] = React.useState(needsLanguage);
@@ -49,16 +51,31 @@ function fixture({ initialPlace = null, rtl = false, dark = false, failSave = fa
   const createNativeFreeNavigator = () => core.createNavigatorFactory(Navigator)();
   const native = {
     View:'View',Text:'Text',TextInput:'TextInput',ScrollView:'ScrollView',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ActivityIndicator:'ActivityIndicator',
-    Keyboard:{dismiss(){}},KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:'ios'},
+    Keyboard:{dismiss(){}},KeyboardAvoidingView:'KeyboardAvoidingView',Platform:{OS:platform},
     StyleSheet:{create:x=>x,hairlineWidth:1},Dimensions:{get:()=>({width:320,height:640})},I18nManager:{isRTL:false},
+    useWindowDimensions:()=>({width:320,height:640}),
     AppState:{addEventListener:()=>({remove(){}})},Alert:{alert(){}},
   };
   function makeDay(date) {
     const times={Fajr:'06:00',Sunrise:'07:30',Dhuhr:'12:00',Asr:'14:30',Sunset:'16:30',Maghrib:'16:30',Isha:'18:00'};
     return {date,zone:'UTC',latitude:49.28,method:'Test method',prayers:Object.fromEntries(Object.entries(times).map(([name,wall])=>[name,{wall,time:Date.parse(date+'T'+wall+':00Z'),offset:0}]))};
   }
+  function sensor(name) {
+    return {
+      async isAvailableAsync() {
+        if (sensorState === 'fault') throw Error('Native sensor unavailable');
+        return sensorState === 'available';
+      },
+      setUpdateInterval() {},
+      addListener(listener) {
+        sensorListeners.set(name, listener);
+        return {remove() {sensorListeners.delete(name);}};
+      },
+    };
+  }
   const mocks = {
     'react-native':native,'@expo/vector-icons':{Ionicons:'Icon',FontAwesome6:'Icon'},'expo-status-bar':{StatusBar:()=>null},
+    'expo-sensors': {Accelerometer:sensor('accelerometer'),Magnetometer:sensor('magnetometer')},
     '@react-navigation/native':{...core,NavigationContainer:core.BaseNavigationContainer},
     '@react-navigation/stack':{createStackNavigator:createNativeFreeNavigator},
     '@react-navigation/bottom-tabs':{createBottomTabNavigator:createNativeFreeNavigator},
@@ -116,17 +133,29 @@ function fixture({ initialPlace = null, rtl = false, dark = false, failSave = fa
         if (place.city === 'Invalid City') throw Error('Unknown city');
         return makeDay(date);
       }};
-      if(resolved.endsWith('/i18n/index.js'))return {tr,prayerLabel:name=>name,formatDate:d=>d.toISOString().slice(0,10)};
+      if(resolved.endsWith('/i18n/index.js'))return {tr,prayerLabel:name=>name,formatDate:d=>d.toISOString().slice(0,10),formatNumber:String};
       if(resolved.endsWith('/components/LocalizedPrimitives.js'))return {LocalizedText:'Text',LocalizedTextInput:'TextInput',LocalizedSafeAreaView:'View'};
       if(resolved.endsWith('/screens/LanguageScreen.js'))return {default:LanguageChoice,__esModule:true};
-      if(resolved.includes('/screens/')&&!/\/(PrayerTimesScreen|LocationSettingsScreen|MenuScreen)\.js$/.test(resolved))return {default:function PlaceholderScreen(){return null;},__esModule:true};
+      if(resolved.includes('/screens/')&&!/\/(PrayerTimesScreen|LocationSettingsScreen|MenuScreen|QiblaScreen)\.js$/.test(resolved))return {default:function PlaceholderScreen(){return null;},__esModule:true};
       if(/\.(cjs|json)$/.test(resolved))return require(resolved);
       return load(resolved);
     }
-    vm.runInThisContext(`(function(require,module,exports){${code}\n})`,{filename:file})(scopedRequire,module,module.exports);
+    const fetch = async url => {
+      geocodingRequests++;
+      if (geocodingOffline) throw Error('offline');
+      const request = new URL(url);
+      assert.equal(request.host, 'geocoding-api.open-meteo.com');
+      const match = request.searchParams.get('name') === 'Dhaka, Dhaka Division' &&
+        request.searchParams.get('countryCode') === 'BD';
+      const results = match ? [{ name: 'Dhaka', country: 'Bangladesh', country_code: 'BD', admin1: 'Dhaka Division',
+        latitude: 23.71, longitude: 90.4, timezone: 'Asia/Dhaka', feature_code: 'PPLC' }] : [];
+      return { ok: true, json: async () => ({ results }) };
+    };
+    vm.runInThisContext(`(function(require,module,exports,fetch){${code}\n})`,{filename:file})(scopedRequire,module,module.exports,fetch);
     return module.exports;
   }
-  return {load,states,get place(){return JSON.parse(storage.get(placeKey) || 'null');},get saves(){return saves;},get monthSaves(){return monthSaves;},get permissionRequests(){return permissionRequests;},makeDay};
+  return {load,states,sensorListeners,get place(){return JSON.parse(storage.get(placeKey) || 'null');},get saves(){return saves;},get monthSaves(){return monthSaves;},get permissionRequests(){return permissionRequests;},
+    get geocodingRequests(){return geocodingRequests;},disconnectGeocoding(){geocodingOffline=true;},makeDay};
 }
 const texts = tree => tree.root.findAllByType('Text').map(n=>n.children.filter(c=>typeof c==='string').join('')).join('\n');
 async function mountApp(f) {
@@ -137,6 +166,93 @@ async function mountApp(f) {
 const press = async node => {await act(async()=>{await node.props.onPress();});};
 const pressTab = (tree,name)=>press(tree.root.findAllByType('TabButton').find(n=>n.props.name===name));
 const activeName = state=>state.routes[state.index].name;
+
+const configuredCities = {
+  vancouver: {mode:'city',city:'Vancouver',country:'Canada',latitude:49.28,longitude:-123.12},
+  dhaka: {mode:'city',city:'Dhaka',country:'Bangladesh',latitude:23.8103,longitude:90.4125},
+};
+const openQibla = tree => press(tree.root.findAllByType('TouchableOpacity').find(node =>
+  node.findAllByType('Text').some(label => label.children.includes('Qibla'))));
+const qiblaMarker = tree => Object.assign({}, ...tree.root.findByProps({testID:'qibla-marker'}).props.style);
+
+test('Qibla opens and moves the saved location marker when GPS is denied and sensor startup fails',async()=>{
+  const f=fixture({initialPlace:configuredCities.vancouver,denyGPS:true,platform:'android',sensorState:'fault'});
+  const tree=await mountApp(f);
+  try {
+    await openQibla(tree);
+    assert.equal(activeName(f.states.get('home')),'Qibla');
+    assert.ok(tree.root.findByProps({testID:'qibla-arrow'}));
+    assert.match(texts(tree),/Vancouver, Canada/);
+    assert.match(texts(tree),/live compass is unavailable/);
+    assert.ok(qiblaMarker(tree).left > 138,'Vancouver is east of true north');
+    const {savePlace} = f.load(path.join(root,'src/utils/prayerPreferences.js'));
+    await act(async()=>await savePlace(configuredCities.dhaka));
+    assert.match(texts(tree),/Dhaka, Bangladesh/);
+    assert.ok(qiblaMarker(tree).left < 138,'Dhaka is west of true north');
+    assert.equal(f.permissionRequests,0);
+    assert.equal(f.sensorListeners.size,0);
+  } finally { await act(async()=>tree.unmount()); }
+});
+
+test('Qibla aligns from Android sensors without location permission and follows a turn smoothly',async t=>{
+  const initialPlace = configuredCities.vancouver;
+  const f=fixture({initialPlace,denyGPS:true,platform:'android',sensorState:'available'});
+  const previousRequest = global.requestAnimationFrame, previousCancel = global.cancelAnimationFrame;
+  let frame;
+  global.requestAnimationFrame = callback => { frame = callback; return 1; };
+  global.cancelAnimationFrame = () => { frame = null; };
+  t.after(() => {
+    global.requestAnimationFrame = previousRequest;
+    global.cancelAnimationFrame = previousCancel;
+  });
+  const tree=await mountApp(f);
+  try {
+    await openQibla(tree);
+    const {bearing}=compass.directionToKaaba(initialPlace.latitude,initialPlace.longitude);
+    const magneticBearing=(bearing-compass.magneticDeclination(initialPlace))*Math.PI/180;
+    const emitField = angle => f.sensorListeners.get('magnetometer')({
+      x:-25*Math.sin(angle),y:25*Math.cos(angle),z:-40,
+    });
+    await act(async()=>{
+      f.sensorListeners.get('accelerometer')({x:0,y:0,z:1});
+      emitField(magneticBearing);
+    });
+    assert.match(texts(tree),/Facing the Qibla/);
+    assert.ok(Math.abs(qiblaMarker(tree).left - 138) < 0.01);
+    await act(async()=>{
+      emitField(magneticBearing + Math.PI/6);
+      frame(0);
+      frame(80);
+    });
+    assert.ok(qiblaMarker(tree).left < 138 && qiblaMarker(tree).left > 80);
+    await act(async()=>frame(160));
+    assert.ok(Math.abs(qiblaMarker(tree).left - 77.5) < 0.01);
+    assert.doesNotMatch(texts(tree),/Facing the Qibla/);
+    assert.equal(f.permissionRequests,0);
+  } finally { await act(async()=>tree.unmount()); }
+  assert.equal(f.sensorListeners.size,0);
+});
+
+test('Qibla reuses verified coordinates offline for cities saved by earlier app versions',async()=>{
+  const initialPlace={mode:'city',city:'Dhaka',country:'Bangladesh',state:'Dhaka Division'};
+  const f=fixture({initialPlace,denyGPS:true,platform:'android'});
+  let tree=await mountApp(f);
+  let marker;
+  try {
+    await openQibla(tree);
+    marker=qiblaMarker(tree);
+    assert.ok(marker.left < 138);
+    assert.equal(f.geocodingRequests,1);
+  } finally { await act(async()=>tree.unmount()); }
+  f.disconnectGeocoding();
+  tree=await mountApp(f);
+  try {
+    await openQibla(tree);
+    assert.deepEqual(qiblaMarker(tree),marker);
+    assert.equal(f.geocodingRequests,1);
+    assert.equal(f.permissionRequests,0);
+  } finally { await act(async()=>tree.unmount()); }
+});
 
 test('new installs choose a language, then save a location before Home mounts',async()=>{
   const f=fixture({needsLanguage:true}),tree=await mountApp(f);
@@ -184,12 +300,17 @@ test('revoked GPS and an unknown city keep onboarding open until a city is verif
     assert.match(texts(tree),/No verified timetable/);
     assert.equal(f.saves,0);
     await input('city',' Dhaka ');
+    await input('state','Dhaka Division');
     await press(tree.root.findByProps({testID:'location-use-city'}));
     assert.match(texts(tree),/Failed to update location/);
     assert.equal(tree.root.findAllByType('TabButton').length,0);
     await press(tree.root.findByProps({testID:'location-use-city'}));
-    assert.deepEqual(f.place,{mode:'city',city:'Dhaka',country:'Bangladesh',label:'Dhaka, Bangladesh'});
-    assert.match(texts(tree),/Dhaka, Bangladesh/);
+    assert.deepEqual(f.place, {
+      mode: 'city', city: 'Dhaka', state: 'Dhaka Division', country: 'Bangladesh', label: 'Dhaka, Dhaka Division, Bangladesh',
+      latitude: 23.71, longitude: 90.4, timezonestring: 'Asia/Dhaka',
+      area: { countryCode: 'BD', countryName: 'Bangladesh', state: 'Dhaka Division', city: 'Dhaka' },
+    });
+    assert.match(texts(tree),/Dhaka, Dhaka Division, Bangladesh/);
     assert.equal(f.permissionRequests,1);
   }finally{await act(async()=>tree.unmount());}
   const reopened=await mountApp(f);

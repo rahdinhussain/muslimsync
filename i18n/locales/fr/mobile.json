@@ -212,7 +212,7 @@
     "noVerifiedTimes": "Aucun horaire vérifié pour cette date et cette zone.",
     "useCity": "Utilisez cette ville",
     "country": "Pays",
-    "areaDisclosure": "Pour calculer les horaires de prière, AlAdhan reçoit votre ville et votre pays ou, si vous utilisez la position de l’appareil, des coordonnées arrondies à deux décimales."
+    "areaDisclosure": "Open-Meteo recherche la ville, l’État ou la province et le pays saisis. AlAdhan calcule les heures de prière pour la zone choisie. Les coordonnées de l’appareil sont arrondies à deux décimales."
   },
   "qibla": {
     "qiblaDirection": "Direction de la qibla",

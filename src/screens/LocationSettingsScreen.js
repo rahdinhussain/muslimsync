@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View,
+  ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, TouchableOpacity, View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -11,10 +11,10 @@ import {
 import { useAppLocale } from '../context/LocaleContext';
 import { useTheme } from '../hooks/useTheme';
 import { tr } from '../i18n';
-import { locatePrayerPlace, readPlace, savePlace, verifyPrayerCity } from '../utils/prayerPreferences';
+import { locatePrayerPlace, readPlace, resolvePrayerCity, savePlace, verifyPrayerCity } from '../utils/prayerPreferences';
 
 export default function LocationSettingsScreen({ navigation, onComplete }) {
-  const { isRTL } = useAppLocale();
+  const { isRTL, locale } = useAppLocale();
   const { colors, isDark } = useTheme();
   const onboarding = Boolean(onComplete);
   const [current, setCurrent] = useState(null);
@@ -22,6 +22,7 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
   const [method, setMethod] = useState(null);
   const [error, setError] = useState(null);
   const [city, setCity] = useState('');
+  const [state, setState] = useState('');
   const [country, setCountry] = useState('');
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
       setCurrent(place);
       if (place.mode === 'city') {
         setCity(place.city);
+        setState(place.state || place.area?.state || '');
         setCountry(place.country);
       }
     }).catch(() => {}).finally(() => { if (active) setLoading(false); });
@@ -41,6 +43,7 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
   async function updateLocation(source) {
     if (method || loading) return;
     const name = city.trim();
+    const region = state.trim();
     const area = country.trim();
     if (source === 'city' && (!name || !area)) return;
 
@@ -50,8 +53,11 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
     try {
       let place;
       if (source === 'city') {
-        place = { mode: 'city', city: name, country: area, label: [name, area].join(', ') };
+        place = { mode: 'city', city: name, country: area, label: [name, region, area].filter(Boolean).join(', ') };
+        if (region) place.state = region;
         try {
+          const resolved = await resolvePrayerCity(place, locale);
+          if (resolved) place = { ...place, ...resolved };
           await verifyPrayerCity(place);
         } catch {
           setError('prayerTimes.noVerifiedTimes');
@@ -131,6 +137,12 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
                   maxLength={100} editable={!disabled} value={city} onChangeText={setCity} style={input} />
               </View>
               <View style={styles.field}>
+                <Text nativeID="prayer-state-label" style={[styles.label, text]}>{tr('mosqueFinder.stateProvince')}</Text>
+                <TextInput testID="location-state-input" accessibilityLabel={tr('mosqueFinder.stateProvince')}
+                  accessibilityLabelledBy="prayer-state-label" autoCapitalize="words" autoCorrect={false}
+                  maxLength={100} editable={!disabled} value={state} onChangeText={setState} style={input} />
+              </View>
+              <View style={styles.field}>
                 <Text nativeID="prayer-country-label" style={[styles.label, text]}>{tr('prayerTimes.country')}</Text>
                 <TextInput testID="location-country-input" accessibilityLabel={tr('prayerTimes.country')}
                   accessibilityLabelledBy="prayer-country-label" autoCapitalize="words" autoCorrect={false}
@@ -147,6 +159,11 @@ export default function LocationSettingsScreen({ navigation, onComplete }) {
 
             {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: isDark ? '#FFB4A2' : '#A43024' }]}>{tr(error)}</Text>}
             <Text style={[styles.disclosure, muted]}>{tr('prayerTimes.areaDisclosure')}</Text>
+            <Text style={[styles.label, muted]}>
+              <Text accessibilityRole="link" onPress={() => Linking.openURL('https://open-meteo.com/en/docs/geocoding-api')}>Open-Meteo</Text>
+              {' · '}
+              <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.geonames.org/')}>GeoNames</Text>
+            </Text>
           </>}
         </ScrollView>
       </KeyboardAvoidingView>

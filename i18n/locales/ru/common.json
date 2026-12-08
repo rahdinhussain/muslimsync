@@ -58,7 +58,7 @@
     "athan": "Азан",
     "iqama": "Икамат",
     "nextPrayer": "Следующий намаз",
-    "today": "Сегодня"
+    "today": "Сегодня", "tomorrow": "Завтра"
   },
   "status": {
     "loading": "Загрузка…",

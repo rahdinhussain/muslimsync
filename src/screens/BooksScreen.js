@@ -20,6 +20,7 @@ const categoryIcons = new Map(Object.entries({
   'Islamic history': 'time-outline',
   'Islamic spirituality': 'heart-outline',
   'Fiqh and worship': 'compass-outline',
+  'Faith and practice': 'leaf-outline',
 }));
 
 function searchKey(value) {

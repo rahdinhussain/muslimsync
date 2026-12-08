@@ -212,7 +212,7 @@
     "noVerifiedTimes": "No verified timetable for this date and area.",
     "useCity": "Use this city",
     "country": "Country",
-    "areaDisclosure": "For prayer times, AlAdhan receives your city and country or, if you choose device location, coordinates rounded to two decimal places."
+    "areaDisclosure": "Open-Meteo looks up the city, state or province, and country you enter. AlAdhan calculates prayer times for the selected area. Device coordinates are rounded to two decimal places."
   },
   "qibla": {
     "qiblaDirection": "Qibla Direction",

@@ -18,7 +18,7 @@
   },
   "prayers": {
     "fajr": "الفجر", "sunrise": "الشروق", "dhuhr": "الظهر", "asr": "العصر", "maghrib": "المغرب",
-    "isha": "العشاء", "jumuah": "الجمعة", "athan": "الأذان", "iqama": "الإقامة", "nextPrayer": "الصلاة القادمة", "today": "اليوم"
+    "isha": "العشاء", "jumuah": "الجمعة", "athan": "الأذان", "iqama": "الإقامة", "nextPrayer": "الصلاة القادمة", "today": "اليوم", "tomorrow": "غدًا"
   },
   "status": { "loading": "جارٍ التحميل…", "error": "حدث خطأ", "noResults": "لم يتم العثور على نتائج", "offline": "غير متصل", "saving": "جارٍ الحفظ…", "saved": "تم الحفظ", "unknown": "غير معروف" },
   "settings": { "language": "اللغة", "theme": "المظهر", "location": "الموقع", "prayerCalculation": "حساب مواقيت الصلاة", "about": "عن Muslim Sync", "help": "المساعدة والدعم" },

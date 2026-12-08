@@ -1,6 +1,6 @@
 import {readDirectory,downloadDirectory,forgetDirectory} from '../utils/offlineContent';
 import {OfflineButton} from '../components/OfflineButton';
-import { useDirectoryCountry, countryLabel } from '../context/DirectoryCountry';
+import { useDirectoryCountry, useDirectoryArea, countryLabel } from '../context/DirectoryCountry';
 import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPrimitives';
 import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../components/LocalizedPrimitives';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -14,6 +14,27 @@ import { supabase } from '../lib/supabase';
 import { tr } from '../i18n';
 import { useAppLocale } from '../context/LocaleContext';
 
+const nameKey = value => (value || '').normalize('NFKD').replace(/[\p{M}\p{P}\p{Z}]/gu, '').toLowerCase();
+const regionName = value => (value || '').replace(/\s+(division|province|prefecture|region|state|territory)$/i, '');
+const stateKey = value => nameKey(regionName(value));
+const initials = value => nameKey((regionName(value).match(/\b\p{L}/gu) || []).join(''));
+
+function defaultFilters(area, facets) {
+  if (!area) return { state: '', city: '' };
+  const cityKey = nameKey(area.city);
+  const cityRows = cityKey ? facets.filter(row => nameKey(row.city) === cityKey) : [];
+  const regionKey = stateKey(area.state);
+  const regionAlias = initials(area.state);
+  const inRegion = row => !regionKey || stateKey(row.state) === regionKey ||
+    (regionKey.length > 1 && initials(row.state) === regionKey) ||
+    (regionAlias.length > 1 && stateKey(row.state) === regionAlias);
+  const matches = cityRows.filter(inRegion);
+  const cityStates = new Set(matches.map(row => stateKey(row.state)).filter(Boolean));
+  const matchedCity = matches[0]?.city || area.city || '';
+  const matchedState = (cityStates.size === 1 && matches.find(row => row.state)?.state) ||
+    (regionKey && facets.find(inRegion)?.state) || area.state || '';
+  return { state: matchedState, city: matchedCity };
+}
 
 export default function MosqueFinderScreen() {
   const { locale, isRTL } = useAppLocale();
@@ -26,35 +47,43 @@ export default function MosqueFinderScreen() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const filterCountry = useDirectoryCountry();
-  const [filterState, setFilterState] = useState('');
-  const [filterCity, setFilterCity] = useState('');
+  const area = useDirectoryArea();
+  const [chosenFilters, setChosenFilters] = useState(null);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showStateOptions, setShowStateOptions] = useState(false);
   const [showCityOptions, setShowCityOptions] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore,setMore] = useState(false);
-  const [facets,setFacets] = useState([]);
+  const [facets,setFacets] = useState(null);
   const scrollViewRef = useRef(null);
   const [stored,setStored]=useState(undefined);
   useEffect(()=>{let live=true;readDirectory(filterCountry).then(rows=>{if(live)setStored(rows);}).catch(()=>{if(live)setStored(null);});return ()=>{live=false;};},[filterCountry]);
+  const defaults = useMemo(() => defaultFilters(area, facets ?? []), [area, facets]);
+  const { state: filterState, city: filterCity } = chosenFilters || defaults;
+  const readyToSearch = stored !== undefined && (facets !== null || !area);
   const queryId = JSON.stringify([searchQuery.trim(),filterCountry,filterState,filterCity]);
   const activeQuery = useRef(null);
   useEffect(() => {
     let live = true;
     if(stored===undefined)return;
     if(stored){setFacets(stored);return;}
+    const fetchTimeout = setTimeout(() => {
+      live = false;
+      setFacets([]);
+    }, 5000);
     (async () => {
       const rows = [];
       for (let start=0;live; start+=500) {
         const {data,error}=await supabase.from('directory_mosque_locations').select('state,city').eq('country_code',filterCountry)
           .order('state').order('city').range(start,start+499);
-        if (error || !live) return;
+        if (!live) return;
+        if (error) break;
         rows.push(...(data || []));
         if ((data?.length || 0)<500) break;
       }
       if (live) setFacets(rows);
-    })().catch(() => {});
-    return () => {live=false;};
+    })().catch(() => { if (live) setFacets([]); }).finally(() => clearTimeout(fetchTimeout));
+    return () => {live=false;clearTimeout(fetchTimeout);};
   }, [filterCountry,stored]);
   useEffect(() => {
     let live = true;
@@ -63,7 +92,7 @@ export default function MosqueFinderScreen() {
       setMosques([]); setMore(false);
       if (page !== 0) {setPage(0);return;}
     }
-    if(stored===undefined)return;
+    if(!readyToSearch)return;
     if(stored){
       const [needle,,state,city]=JSON.parse(queryId).map(s=>s.toLowerCase());
       const matches=stored.filter(m=>(!state||m.state?.toLowerCase()===state)&&(!city||m.city?.toLowerCase()===city)&&
@@ -87,7 +116,7 @@ export default function MosqueFinderScreen() {
       finally { if (live) setLoading(false); }
     },searchQuery.trim()?200:0);
     return () => {live=false;clearTimeout(timer);ctrl.abort();};
-  }, [queryId, page,stored]);
+  }, [queryId, page, stored, readyToSearch]);
 
   const activeFilterCount =
     (filterState ? 1 : 0) +
@@ -107,8 +136,8 @@ export default function MosqueFinderScreen() {
   }, [limitedMosques]);
 
   // Distinct lists for dropdowns
-  const availableStates = useMemo(() => [...new Set(facets.map(row=>row.state).filter(Boolean))].sort(),[facets]);
-  const availableCities = useMemo(() => [...new Set(facets
+  const availableStates = useMemo(() => [...new Set((facets ?? []).map(row=>row.state).filter(Boolean))].sort(),[facets]);
+  const availableCities = useMemo(() => [...new Set((facets ?? [])
     .filter(row=>!filterState || row.state?.toLowerCase() === filterState.toLowerCase())
     .map(row=>row.city).filter(Boolean))].sort(),[facets,filterState]);
 
@@ -387,6 +416,9 @@ export default function MosqueFinderScreen() {
           >
             <Text style={dynamicStyles.filterTitle}>{tr("mosqueFinder.filters")}</Text>
 
+            <Text style={dynamicStyles.filterFieldLabel}>{tr('mosqueFinder.country')}</Text>
+            <Text style={dynamicStyles.dropdownValueText}>{countryLabel(filterCountry, locale)}</Text>
+
             <Text style={dynamicStyles.filterFieldLabel}>{tr("mosqueFinder.stateProvince")}</Text>
             <View style={{ position: 'relative' }}>
               <TouchableOpacity
@@ -422,8 +454,7 @@ export default function MosqueFinderScreen() {
                       key={state}
                       style={dynamicStyles.optionItem}
                       onPress={() => {
-                        setFilterState(state);
-                        setFilterCity('');
+                        setChosenFilters({ state, city: '' });
                         setShowStateOptions(false);
                       }}
                     >
@@ -439,11 +470,11 @@ export default function MosqueFinderScreen() {
               <TouchableOpacity
                 style={dynamicStyles.dropdownField}
                 onPress={() => {
-                  if (!filterCountry || !filterState) return;
+                  if (!filterCountry) return;
                   setShowCityOptions((v) => !v);
                   setShowStateOptions(false);
                 }}
-                disabled={!filterCountry || !filterState}
+                disabled={!filterCountry}
               >
                 <Text
                   style={
@@ -452,9 +483,9 @@ export default function MosqueFinderScreen() {
                       : dynamicStyles.dropdownPlaceholderText
                   }
                 >
-                  {filterCountry && filterState
+                  {filterCountry
                     ? filterCity || tr("mosqueFinder.selectCity")
-                    : tr("mosqueFinder.selectCountryStateFirst")}
+                    : tr("mosqueFinder.selectCountryFirst")}
                 </Text>
                 <Ionicons
                   name={showCityOptions ? 'chevron-up' : 'chevron-down'}
@@ -469,7 +500,7 @@ export default function MosqueFinderScreen() {
                       key={city}
                       style={dynamicStyles.optionItem}
                       onPress={() => {
-                        setFilterCity(city);
+                        setChosenFilters({ state: filterState, city });
                         setShowCityOptions(false);
                       }}
                     >
@@ -484,8 +515,7 @@ export default function MosqueFinderScreen() {
               <TouchableOpacity
                 style={dynamicStyles.filterButton}
                 onPress={() => {
-                  setFilterState('');
-                  setFilterCity('');
+                  setChosenFilters({ state: '', city: '' });
                   setShowStateOptions(false);
                   setShowCityOptions(false);
                 }}

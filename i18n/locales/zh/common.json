@@ -58,7 +58,7 @@
     "athan": "宣礼",
     "iqama": "成拜词",
     "nextPrayer": "下一次礼拜",
-    "today": "今天"
+    "today": "今天", "tomorrow": "明天"
   },
   "status": {
     "loading": "正在加载…",

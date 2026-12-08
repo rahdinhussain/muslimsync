@@ -47,7 +47,8 @@ test('a registered country scopes the first page, facets and screens across acco
       React.createElement('text',null,title),React.createElement('text',null,subtitle))},
     './LocaleContext':{useAppLocale:()=>({locale:'en'})},
     '../context/LocaleContext':{useAppLocale:()=>({locale:'en'})},'../lib/supabase':{supabase},
-    '../utils/prayerPreferences':{readPrayerCountry:async()=>null},'../config/directoryCountries.json':require('../src/config/directoryCountries.json')};
+    '../utils/prayerPreferences':{readPlace:async()=>null,prayerPlaceArea:async()=>null,subscribePrayerPlace:()=>()=>{},countryCodeForName:()=>undefined},
+    '../config/directoryCountries.json':require('../src/config/directoryCountries.json')};
   const directory=load('src/context/DirectoryCountry.js',mocks);
   const Finder=load('src/screens/MosqueFinderScreen.js',{...mocks,'../components/OfflineButton':{OfflineButton:'offline-button'},'../utils/offlineContent':{readDirectory:async()=>null},'../context/DirectoryCountry':directory}).default;
   const tree=()=>React.createElement(directory.DirectoryCountryProvider,null,React.createElement(Finder));
@@ -70,7 +71,7 @@ test('a registered country scopes the first page, facets and screens across acco
   await act(async()=>app.unmount());
 });
 
-test('mosques default to the setup country for manual and GPS locations', async t => {
+test('mosques default to the setup area and refresh a mounted screen after an explicit location save', async t => {
   const oldFetch = global.fetch;
   t.after(() => { global.fetch = oldFetch; });
   const values = new Map([
@@ -84,7 +85,7 @@ test('mosques default to the setup country for manual and GPS locations', async 
     multiRemove: async keys => keys.forEach(key => values.delete(key)),
   };
   const geocodes = [];
-  let address = { city: 'Dhaka', isoCountryCode: 'BD' };
+  let address = { city: 'Dhaka', region: 'Dhaka Division', isoCountryCode: 'BD' };
   const preferenceMocks = {
     '@react-native-async-storage/async-storage': storage,
     'expo-location': {
@@ -97,76 +98,113 @@ test('mosques default to the setup country for manual and GPS locations', async 
     },
   };
   const preferences = load('src/utils/prayerPreferences.js', preferenceMocks);
-  const { DirectoryCountryProvider, useDirectoryCountry } = load('src/context/DirectoryCountry.js', {
+  const queries = [];
+  const catalog = {
+    BD: [{ city: 'Dhaka', state: 'Dhaka' }, { city: 'Sylhet', state: 'Sylhet' }],
+    CA: [{ city: 'Burnaby', state: 'British Columbia' }, { city: 'Toronto', state: 'Ontario' }],
+  };
+  const mocks = {
     ...preferenceMocks,
     react: React,
     'react-native': {
       AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
       FlatList: 'flat', TouchableOpacity: 'touch', View: 'view', ActivityIndicator: 'spinner',
+      StyleSheet: { create: x => x }, ScrollView: 'scroll', Modal: 'modal',
     },
-    '@react-navigation/native': { useIsFocused: () => true },
+    '@react-navigation/native': { useIsFocused: () => true, useNavigation: () => ({}) },
+    '@expo/vector-icons': { Ionicons: 'icon' },
     'expo-localization': { getLocales: () => [{ regionCode: 'US' }] },
     '../components/LocalizedPrimitives': { LocalizedText: 'text', LocalizedTextInput: 'input', LocalizedSafeAreaView: 'safe' },
     '../hooks/useTheme': { useTheme: () => ({ colors: {} }) },
     './LocaleContext': { useAppLocale: () => ({ locale: 'en' }) },
-    '../lib/supabase': { supabase: { auth: {
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      getSession: async () => ({ data: { session: null } }),
-    } } },
+    '../context/LocaleContext': { useAppLocale: () => ({ locale: 'en' }) },
+    '../lib/supabase': { supabase: {
+      auth: {
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+        getSession: async () => ({ data: { session: null } }),
+      },
+      from: () => ({
+        select: () => ({ eq: (_, country) => ({ order() { return this; }, range: async () => ({ data: catalog[country] }) }) }),
+      }),
+      rpc: (_, args) => {
+        queries.push([args.country_filter, args.state_filter, args.city_filter]);
+        return { abortSignal: async () => ({ data: [] }) };
+      },
+    } },
     '../utils/prayerPreferences': preferences,
     '../i18n': { tr: key => key },
-  });
+  };
+  const directory = load('src/context/DirectoryCountry.js', mocks);
+  const { DirectoryCountryProvider, useDirectoryCountry } = directory;
+  const Finder = load('src/screens/MosqueFinderScreen.js', {
+    ...mocks,
+    '../components/ScreenIntro': { ScreenIntro: 'intro' },
+    '../components/OfflineButton': { OfflineButton: 'offline-button' },
+    '../utils/offlineContent': { readDirectory: async () => null },
+    '../context/DirectoryCountry': directory,
+  }).default;
   const requestBodies = [];
   let offline = false;
-  global.fetch = async (_, options) => {
+  global.fetch = async (url, options) => {
+    if (new URL(url).host === 'geocoding-api.open-meteo.com') return { ok: true, json: async () => ({ results: [] }) };
     const body = JSON.parse(options.body);
     requestBodies.push(body);
     if (offline) throw Error('Offline');
-    return { ok: true, json: async () => ({ country: { Bangladesh: 'BD', BD: 'BD', Canada: 'CA' }[body.homeCountry] }) };
+    return { ok: true, json: async () => ({ country: { Bangladesh: 'BD', BD: 'BD', Canada: 'CA', CA: 'CA' }[body.homeCountry] }) };
   };
 
   function Consumer() {
     return React.createElement('scope', { country: useDirectoryCountry() });
   }
 
-  async function expectScope(country, preference) {
-    let tree;
-    await act(async () => { tree = create(React.createElement(DirectoryCountryProvider, null, React.createElement(Consumer))); });
-    try {
+  let tree;
+  const mount = async () => {
+    await act(async () => { tree = create(React.createElement(DirectoryCountryProvider, null,
+      React.createElement(Consumer), React.createElement(Finder))); });
+  };
+  const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 25)));
+  async function expectScope(country, preference, state, city) {
+      await settle();
       assert.deepEqual(requestBodies.at(-1), { client: 'native', homeCountry: preference, deviceCountry: 'US' });
       if (country) {
         assert.equal(tree.root.findByType('scope').props.country, country);
+        assert.deepEqual(queries.at(-1), [country, state, city]);
       } else {
         assert.equal(tree.root.findAllByType('scope').length, 0);
         assert.ok(tree.root.findAllByType('text').some(node => node.children.includes('directory.loadFailed')));
       }
-    } finally {
-      await act(async () => tree.unmount());
-    }
   }
 
   await preferences.savePlace({ mode: 'city', city: 'Dhaka', country: 'Bangladesh' });
-  await expectScope('BD', 'Bangladesh');
+  await mount();
+  t.after(async () => { await act(async () => tree.unmount()); });
+  await expectScope('BD', 'Bangladesh', 'Dhaka', 'Dhaka');
   assert.equal(geocodes.length, 0);
+  assert.deepEqual(queries, [['BD', 'Dhaka', 'Dhaka']]);
 
+  await act(async () => preferences.savePlace({ mode: 'city', city: 'Sylhet', country: 'Bangladesh' }));
+  await expectScope('BD', 'Bangladesh', 'Sylhet', 'Sylhet');
+
+  address = { city: 'Burnaby', region: 'BC', isoCountryCode: 'CA' };
   const gpsPlace = await preferences.locatePrayerPlace();
-  assert.equal(gpsPlace.countryCode, 'BD');
-  await preferences.savePlace(gpsPlace);
-  await expectScope('BD', 'BD');
+  assert.equal(gpsPlace.area.countryCode, 'CA');
+  await act(async () => preferences.savePlace(gpsPlace));
+  await expectScope('CA', 'CA', 'British Columbia', 'Burnaby');
   assert.deepEqual(geocodes, [{ latitude: 23.8, longitude: 90.42 }]);
 
-  address = { city: 'Toronto', isoCountryCode: 'CA' };
-  await preferences.savePlace({ ...gpsPlace, updated: 0 });
+  address = { city: 'Toronto', region: 'ON', isoCountryCode: 'CA' };
+  await act(async () => preferences.savePlace({ ...gpsPlace, updated: 0 }));
   await preferences.currentPrayerPlace();
-  assert.equal(await preferences.readPrayerCountry(), 'BD');
+  assert.equal((await preferences.prayerPlaceArea(await preferences.readPlace())).city, 'Burnaby');
 
-  address = { city: 'Dhaka', isoCountryCode: 'BD' };
-  await preferences.savePlace({ mode: 'gps', latitude: 23.8, longitude: 90.42 });
-  await expectScope('BD', 'BD');
+  address = { city: 'Dhaka', region: 'Dhaka Division', isoCountryCode: 'BD' };
+  await act(async () => preferences.savePlace({ mode: 'gps', latitude: 23.8, longitude: 90.42 }));
+  await expectScope('BD', 'BD', 'Dhaka', 'Dhaka');
   assert.equal(geocodes.length, 3);
 
   offline = true;
-  await expectScope('BD', 'BD');
-  await preferences.savePlace({ mode: 'city', city: 'Toronto', country: 'Canada' });
+  await act(async () => preferences.savePlace({ mode: 'gps', latitude: 23.8, longitude: 90.42 }));
+  await expectScope('BD', 'BD', 'Dhaka', 'Dhaka');
+  await act(async () => preferences.savePlace({ mode: 'city', city: 'Toronto', country: 'Canada' }));
   await expectScope(null, 'Canada');
 });
