@@ -159,7 +159,9 @@ test('named editions only use matching providers and legacy unverified downloads
   assert.ok(sahih[1].url.includes('/translations/20?'));
   assert.ok(!sahih.some(({ url }) => url.includes('muhammadtaqiudd')));
   assert.ok(getTranslationEndpoints('ur.maududi', 1)[1].url.includes('/translations/97?'));
-  assert.ok(getTranslationEndpoints('en.yusufali', 1)[1].url.includes('/translations/22?'));
+  assert.deepEqual(getTranslationEndpoints('en.yusufali', 1), [{ url: 'https://muslimsync.com/api/quran-content/v1/text/en.yusufali/1.json', format: 'hosted' }]);
+  assert.deepEqual(getTranslationEndpoints('en.pickthall', 1), [{ url: 'https://muslimsync.com/api/quran-content/v1/text/en.pickthall/1.json', format: 'hosted' }]);
+  assert.equal(getTranslationEndpoints('es.borneo', 1)[0].upstreamEdition, 'es.bornez');
   assert.deepEqual(getTranslationEndpoints('bn.bengali', 1), [{ url: 'https://api.alquran.cloud/v1/surah/1/bn.bengali', format: 'alquran' }]);
   assert.deepEqual(getTranslationEndpoints('bn.hoque', 115), []);
   const legacyData = JSON.stringify({ 1: [{ number: 1, text: 'Unknown legacy edition' }] });

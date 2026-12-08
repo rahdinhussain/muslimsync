@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "اتجاه القبلة",
-    "holdYourPhoneFlatAndRotateUntilThe": "أمسك هاتفك أفقيًا واستدر حتى يشير السهم إلى أعلى لتواجه القبلة.",
+    "holdYourPhoneFlatAndRotateUntilThe": "أمسك الهاتف أفقيًا واستدر حتى يتطابق السهم مع علامة القبلة.",
+    "startCompass": "أمسك الهاتف أفقيًا واستدر ببطء لتشغيل البوصلة.",
+    "facingQibla": "أنت تواجه القبلة",
     "updatingLocation": "جارٍ تحديث الموقع…",
     "refreshLocation": "تحديث الموقع",
     "calculatingQiblaDirection": "جارٍ حساب اتجاه القبلة…",

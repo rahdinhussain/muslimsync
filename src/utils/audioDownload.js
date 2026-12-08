@@ -1,9 +1,9 @@
 import * as FS from 'expo-file-system/legacy';
+import quranSources from '../i18n/quran-sources.cjs';
 
-export function recitationUrls(id,number) {
-  const padded=String(number).padStart(3,'0')+'.mp3';
-  return id==='arabic_english_r2'?['https://cdn.muslimsync.com/quran/'+padded,'https://pub-2c4edd4aaabe4396b691206a23c98516.r2.dev/quran/'+padded]:
-    ['https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+number+'.mp3','https://server8.mp3quran.net/afs/'+padded];
+export function recitationUrl(id, number) {
+  const chapter = String(number).padStart(3, '0');
+  return `${quranSources.QURAN_CONTENT}/audio/${id}/${chapter}.mp3`;
 }
 const downloads=new Map();
 export function saveAudio(target,urls){
@@ -28,4 +28,4 @@ async function write(target,urls) {
   }
   throw Error('Audio unavailable');
 }
-export const saveRecitation=(id,n)=>saveAudio(FS.documentDirectory+'quran_audio/'+id+'/'+n+'.mp3',recitationUrls(id,n));
+export const saveRecitation=(id,n)=>saveAudio(FS.documentDirectory+'quran_audio/'+id+'/'+n+'.mp3',[recitationUrl(id,n)]);

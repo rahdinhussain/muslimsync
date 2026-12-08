@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "Arah kiblat",
-    "holdYourPhoneFlatAndRotateUntilThe": "Pegang ponsel mendatar dan putar badan hingga panah menunjuk ke atas layar. Anda kini menghadap kiblat.",
+    "holdYourPhoneFlatAndRotateUntilThe": "Pegang ponsel mendatar dan putar badan hingga panah sejajar dengan penanda kiblat.",
+    "startCompass": "Pegang ponsel mendatar dan putar badan perlahan untuk memulai kompas.",
+    "facingQibla": "Anda menghadap kiblat",
     "updatingLocation": "Memperbarui lokasi…",
     "refreshLocation": "Segarkan lokasi",
     "calculatingQiblaDirection": "Menghitung arah kiblat…",

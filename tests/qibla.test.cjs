@@ -1,6 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {directionToKaaba,smoothHeading,wrap}=require('../src/utils/qibla.cjs');
+const {
+  directionToKaaba, magneticDeclination, trueHeadingFromSample, unwrapHeading, isAligned,
+}=require('../src/utils/qibla.cjs');
 // Independent reference: project the Kaaba's Earth-centred unit vector onto
 // each city's local east/north basis. Distances use the spherical dot product.
 const cities=[
@@ -18,8 +20,32 @@ test('no arbitrary bearing at the Kaaba, antipode, or exact poles',()=>{
   for(const [lat,lon] of [[21.4225,39.8262],[-21.4225,-140.1738],[90,0],[-90,35]])assert.equal(directionToKaaba(lat,lon).bearing,null);
   assert.equal(directionToKaaba(91,0),null);assert.equal(directionToKaaba(0,NaN),null);
 });
-test('heading crosses true north on the short arc in both directions',()=>{
-  const forward=smoothHeading(359,1,100),back=smoothHeading(1,359,100);
-  assert.ok(forward>359 && forward<361);assert.ok(back<1 && back>-1);
-  assert.equal(wrap(smoothHeading(null,-4,100)),356);
+test('heading crosses true north on the short arc and reaches the last measurement',()=>{
+  assert.equal(unwrapHeading(null, 359), 359);
+  assert.equal(unwrapHeading(359, 1), 361);
+  assert.equal(unwrapHeading(1, 359), -1);
+  assert.equal(unwrapHeading(721, 359), 719);
+});
+test('native true heading wins and magnetic readings use offline local declination',()=>{
+  const date = new Date('2026-12-08T00:00:00Z');
+  const vancouver = magneticDeclination({ latitude: 49.28, longitude: -123.12 }, date);
+  const london = magneticDeclination({ latitude: 51.5074, longitude: -0.1278 }, date);
+  assert.ok(vancouver > 14 && vancouver < 17);
+  assert.ok(london > 0 && london < 3);
+  assert.equal(trueHeadingFromSample({trueHeading: 45, magHeading: 20}, vancouver), 45);
+  assert.equal(trueHeadingFromSample({trueHeading: -4, magHeading: 20}, vancouver), 356);
+  const sample = {trueHeading: -1, magHeading: 350};
+  assert.ok(trueHeadingFromSample(sample, vancouver) > 4);
+  assert.ok(trueHeadingFromSample(sample, vancouver) < 7);
+  assert.ok(trueHeadingFromSample(sample, london) > 350);
+  assert.equal(trueHeadingFromSample(sample, null), null);
+  assert.equal(trueHeadingFromSample({trueHeading: -1, magHeading: -1}, vancouver), null);
+});
+test('alignment wraps through north, requires calibration, and resists boundary jitter',()=>{
+  assert.equal(isAligned(2, 358, 2), true);
+  assert.equal(isAligned(2, 358, 1), false);
+  assert.equal(isAligned(2, 356, 3), false);
+  assert.equal(isAligned(2, 356, 3, true), true);
+  assert.equal(isAligned(2, 353, 3, true), false);
+  assert.equal(isAligned(null, 353, 3, true), false);
 });

@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "끼블라 방향",
-    "holdYourPhoneFlatAndRotateUntilThe": "휴대전화를 수평으로 들고 화살표가 화면 위쪽을 향할 때까지 몸을 돌리면 끼블라 방향을 바라보게 됩니다.",
+    "holdYourPhoneFlatAndRotateUntilThe": "휴대전화를 수평으로 들고 화살표가 끼블라 표식과 일치할 때까지 몸을 돌리세요.",
+    "startCompass": "휴대전화를 수평으로 들고 천천히 몸을 돌려 나침반을 시작하세요.",
+    "facingQibla": "끼블라를 향하고 있습니다",
     "updatingLocation": "위치 업데이트 중...",
     "refreshLocation": "위치 새로고침",
     "calculatingQiblaDirection": "Qibla 방향을 계산하는 중...",

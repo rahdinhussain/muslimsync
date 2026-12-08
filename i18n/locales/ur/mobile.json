@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "قبلے کی سمت",
-    "holdYourPhoneFlatAndRotateUntilThe": "فون کو ہموار رکھیں اور اس وقت تک گھومیں جب تک تیر اوپر کی طرف نہ ہو جائے۔ اس طرح آپ قبلہ رخ ہوں گے۔",
+    "holdYourPhoneFlatAndRotateUntilThe": "فون کو ہموار رکھیں اور اس وقت تک گھومیں جب تک تیر قبلے کے نشان سے مل نہ جائے۔",
+    "startCompass": "قطب نما شروع کرنے کے لیے فون کو ہموار رکھ کر آہستہ آہستہ گھومیں۔",
+    "facingQibla": "آپ قبلہ رخ ہیں",
     "updatingLocation": "مقام اپ ڈیٹ ہو رہا ہے…",
     "refreshLocation": "مقام تازہ کریں",
     "calculatingQiblaDirection": "قبلے کی سمت معلوم کی جا رہی ہے…",

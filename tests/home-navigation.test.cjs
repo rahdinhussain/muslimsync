@@ -62,7 +62,10 @@ function fixture({ initialPlace = null, rtl = false, dark = false, failSave = fa
     '@react-navigation/native':{...core,NavigationContainer:core.BaseNavigationContainer},
     '@react-navigation/stack':{createStackNavigator:createNativeFreeNavigator},
     '@react-navigation/bottom-tabs':{createBottomTabNavigator:createNativeFreeNavigator},
-    'react-native-safe-area-context':{SafeAreaProvider:({children})=>children},
+    'react-native-safe-area-context':{
+      SafeAreaProvider:({children})=>children,
+      useSafeAreaInsets:()=>({top:0,right:0,bottom:0,left:0}),
+    },
     '@react-native-async-storage/async-storage': {
       getItem: async key => storage.get(key) ?? null,
       setItem: async (key, value) => {

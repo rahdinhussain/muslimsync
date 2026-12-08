@@ -31,14 +31,17 @@ test('date and method mismatches cannot populate the prayer cache, and tomorrow 
   assert.equal(activePrayers(today,tomorrow,late).next.wall,'06:57');
   assert.equal(dayKey(new Date('2026-11-20T01:00Z'),'America/Vancouver'),'2026-11-19');
 });
-test('a failed Quran provider falls back to the same chapter and rejects incomplete or mixed chapters',async()=>{
+test('hosted Quran chapters keep their edition and reject incomplete or mismatched chapters',async()=>{
   const surah={number:1,ayahs:2}, calls=[];
-  const rows=[{numberInSurah:1,text:'one'},{numberInSurah:2,text:'two'}];
-  const request=async url=>{calls.push(url);if(calls.length===1)throw Error('offline');
-    return {ok:true,json:async()=>({data:{number:1,edition:{identifier:'quran-uthmani'},ayahs:rows}})};};
+  const rows=[{number:1,text:'one'},{number:2,text:'two'}];
+  const request=async url=>{calls.push(url);
+    return {ok:true,json:async()=>({chapter:1,edition:'quran-uthmani',verses:rows})};};
   const verses=await fetchChapter(surah,null,undefined,request);
-  assert.equal(calls.length,2);assert.ok(validate(verses,2));assert.equal(validate(verses,3),false);
-  await assert.rejects(fetchChapter(surah,null,undefined,async()=>({ok:true,json:async()=>({verses:[{verse_key:'2:1',text:'a'},{verse_key:'2:2',text:'b'}]})})));
+  assert.deepEqual(calls,['https://muslimsync.com/api/quran-content/v1/text/quran-uthmani/1.json']);
+  assert.ok(validate(verses,2));assert.equal(validate(verses,3),false);
+  for(const data of [{chapter:2,edition:'quran-uthmani',verses:rows},{chapter:1,edition:'en.pickthall',verses:rows},{chapter:1,edition:'quran-uthmani',verses:rows.slice(1)}]){
+    await assert.rejects(fetchChapter(surah,null,undefined,async()=>({ok:true,json:async()=>data})));
+  }
 });
 test('cancelled chapter loads stop before trying another provider',async()=>{
   const controller=new AbortController();let calls=0;

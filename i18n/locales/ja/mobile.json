@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "キブラの方角",
-    "holdYourPhoneFlatAndRotateUntilThe": "スマートフォンを水平に持ち、矢印が画面の上を向くまで体を回してください。その方向がキブラです。",
+    "holdYourPhoneFlatAndRotateUntilThe": "スマートフォンを水平に持ち、矢印がキブラのマークと重なるまで体を回してください。",
+    "startCompass": "スマートフォンを水平に持ち、ゆっくり体を回してコンパスを起動してください。",
+    "facingQibla": "キブラを向いています",
     "updatingLocation": "場所を更新中...",
     "refreshLocation": "場所を更新する",
     "calculatingQiblaDirection": "キブラの方向を計算しています...",

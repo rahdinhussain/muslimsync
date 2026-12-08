@@ -16,7 +16,7 @@ const STORAGE_KEYS = {
 // Available Reciters
 export const RECITERS = [
   { id: 'mishary_rashid_alafasy', name: 'Mishary Rashid Alafasy' },
-  // Streams from your Cloudflare R2 bucket (Arabic + English combined audio)
+  // Keep the existing ID for installed audio and saved preferences.
   { id: 'arabic_english_r2', name: 'Arabic & English Recitation' },
 ];
 
@@ -43,7 +43,7 @@ export const TRANSLATIONS = [
   { id: 'ru.kuliev', name: 'Эльмир Кулиев (Русский)' },
   { id: 'tr.diyanet', name: 'Diyanet İşleri Başkanlığı (Türkçe)' },
   { id: 'fr.hamidullah', name: 'Hamidullah (French)' },
-  { id: 'es.borneo', name: 'Borneo (Spanish)' },
+  { id: 'es.borneo', name: 'Bórnez (Spanish)' },
 ];
 
 // Check if surah is downloaded

@@ -2,7 +2,7 @@ import { LocalizedSafeAreaView as SafeAreaView } from '../components/LocalizedPr
 import { ScreenIntro, ScreenIntroAction } from '../components/ScreenIntro';
 import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../components/LocalizedPrimitives';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Alert, Share, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Alert, Share, Platform, Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -586,6 +586,10 @@ export default function QuranScreen() {
                 contentContainerStyle={styles.versesList}
                 ListHeaderComponent={
                   <>
+                    <Text accessibilityRole="link" onPress={() => Linking.openURL('https://tanzil.net/').catch(() => {})}
+                      style={[dynamicStyles.audioRecitationLabel, { color: colors.textSecondary }]}>
+                      Tanzil Project · CC BY 3.0
+                    </Text>
                     {result?.missingTranslation && <TouchableOpacity onPress={() => setReload(v => v + 1)}>
                       <Text style={{color: colors.textSecondary}}>{tr('quran.translationUnavailableRetry')}</Text>
                     </TouchableOpacity>}

@@ -1,4 +1,4 @@
-const { getTranslationEndpoints } = require('../i18n/quran-sources.cjs');
+const { getTranslationEndpoints, hostedChapter } = require('../i18n/quran-sources.cjs');
 
 function validate(rows, count) {
   return Array.isArray(rows) && rows.length === count && rows.every((v, i) =>
@@ -6,12 +6,9 @@ function validate(rows, count) {
 }
 async function fetchChapter(surah, edition = null, signal, request = fetch) {
   const n = surah.number;
-  const endpoints = edition ? getTranslationEndpoints(edition, n) : [
-    {format: 'qurancom', url: 'https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=' + n},
-    {format: 'alquran', url: 'https://api.alquran.cloud/v1/surah/' + n + '/quran-uthmani'},
-    {format: 'github', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/ara-quranuthmani/' + n + '.json'}
-  ];
-  for (const {format, url} of endpoints) {
+  const expectedEdition = edition || 'quran-uthmani';
+  const endpoints = edition ? getTranslationEndpoints(edition, n) : [hostedChapter(expectedEdition, n)];
+  for (const {format, url, upstreamEdition} of endpoints) {
     const controller = new AbortController();
     const abort = () => controller.abort();
     if (signal?.aborted) throw Error('Cancelled');
@@ -21,9 +18,15 @@ async function fetchChapter(surah, edition = null, signal, request = fetch) {
       const response = await request(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
       if (!response.ok) continue;
       const data = await response.json();
+      if (format === 'hosted') {
+        if (!controller.signal.aborted && data.chapter === n && data.edition === expectedEdition && validate(data.verses, surah.ayahs)) {
+          return data.verses;
+        }
+        continue;
+      }
       let list;
       if (format === 'alquran') {
-        if (data.data?.number !== n || data.data?.edition?.identifier !== (edition || 'quran-uthmani')) continue;
+        if (data.data?.number !== n || data.data?.edition?.identifier !== (upstreamEdition || edition)) continue;
         list = data.data.ayahs;
       } else if (format === 'github') list = data.chapter || data;
       else list = edition ? data.translations : data.verses;

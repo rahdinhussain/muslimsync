@@ -39,7 +39,8 @@ export default function BookReaderScreen({route,navigation}) {
     return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={action}
       style={[styles.control,{opacity:disabled ? 0.35 : 1}]}><Ionicons name={icon} size={23} color={colors.text}/></Pressable>;
   }
-  return <SafeAreaView edges={['top','bottom']} style={{flex:1,backgroundColor:colors.surface}}>
+  // The enclosing bottom tab bar already reserves the system's bottom inset.
+  return <SafeAreaView edges={['top','left','right']} style={{flex:1,backgroundColor:colors.surface}}>
     <View style={[styles.row, styles.header, {backgroundColor: colors.hero.background}]}>
       <ScreenIntroAction icon={isRTL ? 'chevron-forward' : 'chevron-back'}
         label={tr('library.back')} onPress={() => navigation.goBack()} />

@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "क़िबले की दिशा",
-    "holdYourPhoneFlatAndRotateUntilThe": "फ़ोन को समतल पकड़ें और मुड़ें। जब तीर स्क्रीन पर सीधे ऊपर की ओर हो, तो आप क़िबले की तरफ़ हैं।",
+    "holdYourPhoneFlatAndRotateUntilThe": "फ़ोन को समतल पकड़ें और तब तक मुड़ें जब तक तीर क़िबले के निशान से न मिल जाए।",
+    "startCompass": "कंपास शुरू करने के लिए फ़ोन को समतल पकड़कर धीरे-धीरे मुड़ें।",
+    "facingQibla": "आप क़िबले की ओर हैं",
     "updatingLocation": "स्थान अपडेट हो रहा है…",
     "refreshLocation": "स्थान रीफ़्रेश करें",
     "calculatingQiblaDirection": "क़िबले की दिशा की गणना हो रही है…",

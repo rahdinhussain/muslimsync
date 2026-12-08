@@ -13,8 +13,9 @@ import { RECITERS, TRANSLATIONS, getReciterName, getDownloadedSurahs, markSurahD
 import { SURAHS } from '../data/surahs';
 import { tr, formatNumber } from '../i18n';
 import quranSources from '../i18n/quran-sources.cjs';
-const { getTranslationEndpoints, translationStorageKey } = quranSources;
+const { translationStorageKey } = quranSources;
 import { useAppLocale } from '../context/LocaleContext';
+import { recitationUrl } from '../utils/audioDownload';
 
 
 
@@ -598,32 +599,23 @@ const ARABIC_FONTS = [
         if (existing.has(number) && (await FileSystem.getInfoAsync(target)).size > 0) {
           completed++;
         } else {
-          const padded = String(number).padStart(3,'0') + '.mp3';
-          const urls = id === 'arabic_english_r2' ? [
-            'https://cdn.muslimsync.com/quran/'+padded,
-            'https://pub-2c4edd4aaabe4396b691206a23c98516.r2.dev/quran/'+padded
-          ] : ['https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/'+number+'.mp3',
-               'https://server8.mp3quran.net/afs/'+padded];
-          for (const url of urls) {
+          const tmp = dir + number + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.part';
+          const task = FileSystem.createDownloadResumable(recitationUrl(id, number), tmp);
+          job.task = task;
+          const timeout = setTimeout(() => task.cancelAsync().catch(() => {}), 180000);
+          try {
+            const res = await task.downloadAsync();
             if (!active()) return;
-            const tmp = dir + number + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.part';
-            const task = FileSystem.createDownloadResumable(url,tmp);
-            job.task = task;
-            const timeout = setTimeout(() => task.cancelAsync().catch(() => {}), 180000);
-            try {
-              const res = await task.downloadAsync();
-              if (!active()) return;
-              if (res?.status !== 200 || !((await FileSystem.getInfoAsync(tmp)).size > 0)) continue;
+            if (res?.status === 200 && (await FileSystem.getInfoAsync(tmp)).size > 0) {
               if (!active()) return;
               await FileSystem.moveAsync({from:tmp,to:target});
               completed++;
-              break;
-            } catch { /* Try the next URL for this same reciter. */ }
-            finally {
-              clearTimeout(timeout);
-              job.task = null;
-              await FileSystem.deleteAsync(tmp,{idempotent:true}).catch(() => {});
             }
+          } catch { /* Continue the download and report any missing chapters. */ }
+          finally {
+            clearTimeout(timeout);
+            job.task = null;
+            await FileSystem.deleteAsync(tmp,{idempotent:true}).catch(() => {});
           }
         }
         if (active()) setDownloadingAudio(prev => ({...prev,[id]: {current:completed,total:numbers.length}}));

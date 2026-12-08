@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "কিবলার দিক",
-    "holdYourPhoneFlatAndRotateUntilThe": "ফোন সমতল করে ধরুন এবং তীরটি ওপরের দিকে না আসা পর্যন্ত ঘুরুন। তখন আপনি কিবলামুখী হবেন।",
+    "holdYourPhoneFlatAndRotateUntilThe": "ফোনটি সমতল করে ধরে ঘুরুন, যতক্ষণ না তীরটি কিবলার চিহ্নের সঙ্গে মেলে।",
+    "startCompass": "কম্পাস চালু করতে ফোনটি সমতল করে ধরে ধীরে ঘুরুন।",
+    "facingQibla": "আপনি কিবলামুখী",
     "updatingLocation": "অবস্থান হালনাগাদ হচ্ছে…",
     "refreshLocation": "অবস্থান রিফ্রেশ করুন",
     "calculatingQiblaDirection": "কিবলার দিক নির্ধারণ করা হচ্ছে…",

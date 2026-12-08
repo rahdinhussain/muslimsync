@@ -7,7 +7,7 @@ import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedSafeAr
 import { useTheme } from '../hooks/useTheme';
 import { useAppLocale } from './LocaleContext';
 import { supabase } from '../lib/supabase';
-import { readPlace } from '../utils/prayerPreferences';
+import { readPrayerCountry } from '../utils/prayerPreferences';
 import { tr } from '../i18n';
 import countries from '../config/directoryCountries.json';
 import pashtoCountries from '../../i18n/regions/ps.json';
@@ -21,6 +21,7 @@ export function countryLabel(code, locale) {
   catch { return countries[code]; }
 }
 function valid(code) { return typeof code === 'string' && Object.prototype.hasOwnProperty.call(countries, code); }
+const normalizeCountry = country => country.normalize('NFKC').trim().toLowerCase();
 
 export function DirectoryCountryProvider({ children }) {
   const {locale} = useAppLocale();
@@ -61,25 +62,33 @@ export function DirectoryCountryProvider({ children }) {
     let verified = null;
     const binding = '@directory.verified.v1.' + subject;
     async function load() {
-      verified = await AsyncStorage.getItem(binding).catch(()=>null);
       const cached = subject === 'guest' ? await AsyncStorage.getItem(HOME).catch(()=>null) : null;
-      const place = await readPlace().catch(()=>null);
-      const homeCountry = choice || cached || (place?.mode==='city' ? place.country : null);
+      const prayerCountry = await readPrayerCountry().catch(()=>null);
+      const homeCountry = choice || prayerCountry || cached || null;
+      const preference = subject === 'guest' && homeCountry ? normalizeCountry(homeCountry) : '';
+      const cacheKey = preference ? `${binding}.${preference}` : binding;
+      verified = await AsyncStorage.getItem(cacheKey).catch(()=>null);
+      if (!verified && preference) {
+        const previous = await AsyncStorage.getItem(binding).catch(()=>null);
+        if (valid(previous) && [previous, countries[previous]].some(value=>normalizeCountry(value)===preference)) {
+          verified = previous;
+        }
+      }
       const deviceCountry = getLocales().map(l=>l.regionCode).find(valid);
       const response=await fetch('https://muslimsync.com/api/directory-country',{
         method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
         signal:controller.signal,body:JSON.stringify({client:'native',homeCountry,deviceCountry})
       });
       if(!response.ok) {
-        if(response.status===401||response.status===403){verified=null;await AsyncStorage.removeItem(binding).catch(()=>{});}
+        if(response.status===401||response.status===403){verified=null;await AsyncStorage.removeItem(cacheKey).catch(()=>{});}
         throw Error('Directory unavailable');
       }
       const {country}=await response.json();
       if (country !== null && !valid(country)) throw Error('Invalid directory country');
       if (!live) return;
       if (choice && country && subject==='guest') await AsyncStorage.setItem(HOME,country);
-      if (country) await AsyncStorage.setItem(binding,country).catch(()=>{});
-      else await AsyncStorage.removeItem(binding).catch(()=>{});
+      if (country) await AsyncStorage.setItem(cacheKey,country).catch(()=>{});
+      else await AsyncStorage.removeItem(cacheKey).catch(()=>{});
       if (live) setScope({subject,country});
     }
     const timeout=setTimeout(()=>controller.abort(),12000);

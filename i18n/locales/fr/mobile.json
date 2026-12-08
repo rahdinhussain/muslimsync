@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "Direction de la qibla",
-    "holdYourPhoneFlatAndRotateUntilThe": "Tenez le téléphone à plat et tournez jusqu’à ce que la flèche pointe vers le haut de l’écran. Vous êtes alors face à la qibla.",
+    "holdYourPhoneFlatAndRotateUntilThe": "Tenez le téléphone à plat et tournez jusqu’à ce que la flèche s’aligne sur le repère de la qibla.",
+    "startCompass": "Tenez le téléphone à plat et tournez lentement pour démarrer la boussole.",
+    "facingQibla": "Vous faites face à la qibla",
     "updatingLocation": "Mise à jour de l'emplacement...",
     "refreshLocation": "Actualiser l'emplacement",
     "calculatingQiblaDirection": "Calculer la direction de la Qibla...",

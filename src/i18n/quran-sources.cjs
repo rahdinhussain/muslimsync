@@ -6,10 +6,14 @@
 // https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions.json
 const QURAN_COM_EDITIONS = {
   'en.sahih': 20,
-  'en.pickthall': 19,
-  'en.yusufali': 22,
   'ur.maududi': 97,
 };
+
+const QURAN_CONTENT = 'https://muslimsync.com/api/quran-content/v1';
+
+function hostedChapter(edition, chapter) {
+  return { url: `${QURAN_CONTENT}/text/${edition}/${chapter}.json`, format: 'hosted' };
+}
 
 function translationStorageKey(edition) {
   // Earlier versions mapped some IDs to a different author or language.
@@ -25,11 +29,14 @@ function getTranslationEndpoints(edition, surah) {
       { url: `https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/eng-mustafakhattaba/${surah}.json`, format: 'github' },
     ];
   }
+  if (edition === 'en.pickthall' || edition === 'en.yusufali') return [hostedChapter(edition, surah)];
   // The singular edition endpoint returns one object, not an array of editions.
-  const endpoints = [{ url: `https://api.alquran.cloud/v1/surah/${surah}/${edition}`, format: 'alquran' }];
+  const upstreamEdition = edition === 'es.borneo' ? 'es.bornez' : edition;
+  const endpoints = [{ url: `https://api.alquran.cloud/v1/surah/${surah}/${upstreamEdition}`, format: 'alquran' }];
+  if (upstreamEdition !== edition) endpoints[0].upstreamEdition = upstreamEdition;
   const resource = QURAN_COM_EDITIONS[edition];
   if (resource) endpoints.push({ url: `https://api.quran.com/api/v4/quran/translations/${resource}?chapter_number=${surah}`, format: 'qurancom' });
   return endpoints;
 }
 
-module.exports = { getTranslationEndpoints, translationStorageKey };
+module.exports = { getTranslationEndpoints, translationStorageKey, hostedChapter, QURAN_CONTENT };

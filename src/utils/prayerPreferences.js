@@ -48,15 +48,39 @@ export async function verifyPrayerCity(place) {
     clearTimeout(timeout);
   }
 }
+
+async function reversePrayerLocation(coords) {
+  try {
+    const [address] = await withLocationTimeout(Location.reverseGeocodeAsync(coords), 3000);
+    return address;
+  } catch {
+    return null;
+  }
+}
+
+export async function readPrayerCountry() {
+  const place = await readPlace();
+  if (place?.mode === 'city') return place.country.trim();
+  if (place?.mode !== 'gps') return null;
+  if (place.countryCode || place.countryName) return place.countryCode || place.countryName;
+
+  // Earlier GPS selections stored coordinates but no country. Look up that
+  // saved area without requesting permissions or another GPS fix.
+  const permission = await Location.getForegroundPermissionsAsync();
+  if (permission.status !== 'granted') return null;
+  const address = await reversePrayerLocation({ latitude: place.latitude, longitude: place.longitude });
+  return address?.isoCountryCode || address?.country || null;
+}
+
 export async function locatePrayerPlace({ requestPermission = true } = {}) {
   const { latitude, longitude } = await getCachedLocation(true, { requestPermission });
   const coords = { latitude: Number(latitude.toFixed(2)), longitude: Number(longitude.toFixed(2)) };
-  let label = [coords.latitude, coords.longitude].join(', ');
-  try {
-    const [address] = await withLocationTimeout(Location.reverseGeocodeAsync(coords), 3000);
-    label = address?.city || address?.subregion || label;
-  } catch { /* Rounded coordinates still work if a place name is unavailable. */ }
-  return { mode: 'gps', ...coords, label, updated: Date.now() };
+  const address = await reversePrayerLocation(coords);
+  const label = address?.city || address?.subregion || [coords.latitude, coords.longitude].join(', ');
+  const place = { mode: 'gps', ...coords, label, updated: Date.now() };
+  if (address?.isoCountryCode) place.countryCode = address.isoCountryCode;
+  else if (address?.country) place.countryName = address.country;
+  return place;
 }
 export async function currentPrayerPlace() {
   await AsyncStorage.multiRemove(['@prayer_location_lat', '@prayer_location_lng', '@prayer_city_name']);
@@ -66,8 +90,11 @@ export async function currentPrayerPlace() {
   if (Date.now() - saved.updated < 300000) return saved;
   try {
     const fresh = await locatePrayerPlace({ requestPermission: false });
-    await savePlace(fresh);
-    return fresh;
+    // Prayer times follow GPS. The mosque directory keeps the country chosen in setup or Settings.
+    const { countryCode, countryName } = saved.countryCode || saved.countryName ? saved : fresh;
+    const place = { ...fresh, countryCode, countryName };
+    await savePlace(place);
+    return place;
   } catch {
     return { ...saved, lastKnown: true };
   }

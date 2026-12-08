@@ -4,16 +4,31 @@ import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-nat
 import Slider from '@react-native-community/slider';
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system/legacy';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
 import { tr } from '../i18n';
 import { useAppLocale } from '../context/LocaleContext';
+import { recitationUrl } from '../utils/audioDownload';
 
-
-const STORAGE_KEYS = {
-  DOWNLOADED_AUDIO: '@quran_downloaded_audio',
-};
+async function loadSound(uri) {
+  let timedOut = false;
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      reject(new Error('Audio loading timed out'));
+    }, 60000);
+  });
+  const load = Audio.Sound.createAsync({ uri }, { isLooping: false }).then(({ sound }) => {
+    if (timedOut) sound.unloadAsync().catch(() => {});
+    return sound;
+  });
+  try {
+    return await Promise.race([load, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default function AudioPlayer({ surahNumber, reciterId, onComplete }) {
   const { locale, isRTL } = useAppLocale();
@@ -81,23 +96,8 @@ export default function AudioPlayer({ surahNumber, reciterId, onComplete }) {
       }
     }
 
-    // Not downloaded locally – fall back to online sources
     setIsUsingDownloaded(false);
-
-    const surahNum = surahNumber.toString().padStart(3, '0');
-
-    // If this is the Arabic & English combined recitation, stream from your R2 bucket
-    if (reciterId === 'arabic_english_r2') {
-      const R2_BASE_URL = 'https://cdn.muslimsync.com/quran';
-      const r2Url = `${R2_BASE_URL}/${surahNum}.mp3`;
-      return r2Url;
-    }
-
-    // Default Arabic recitation (Mishary) – online sources
-    const cdnUrl = `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surahNumber}.mp3`;
-    const mp3QuranUrl = `https://server8.mp3quran.net/afs/${surahNum}.mp3`;
-
-    return cdnUrl;
+    return recitationUrl(reciterId, surahNumber);
   };
 
   const playAudio = async () => {
@@ -120,64 +120,12 @@ export default function AudioPlayer({ surahNumber, reciterId, onComplete }) {
         await sound.unloadAsync();
       }
 
-      // Get audio URI (downloaded or API)
-      let audioUri = await getAudioUri();
-
-      // For Arabic & English R2, try custom domain first, fallback to dev URL if it fails
-      let newSound;
-      const R2_DEV_URL = 'https://pub-2c4edd4aaabe4396b691206a23c98516.r2.dev/quran';
-      
-      if (reciterId === 'arabic_english_r2' && audioUri.includes('cdn.muslimsync.com')) {
-        try {
-          // Try custom domain first with shorter timeout (15 seconds)
-          const quickTimeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Audio loading timeout')), 15000);
-          });
-
-          const loadPromise = Audio.Sound.createAsync(
-            { uri: audioUri },
-            { 
-              shouldPlay: true,
-              isLooping: false,
-            }
-          );
-
-          newSound = (await Promise.race([loadPromise, quickTimeoutPromise])).sound;
-        } catch (customDomainError) {
-          // Fallback to dev URL
-          const surahNum = surahNumber.toString().padStart(3, '0');
-          audioUri = `${R2_DEV_URL}/${surahNum}.mp3`;
-          
-          // Try again with dev URL
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Audio loading timeout')), 60000);
-          });
-
-          const loadPromise = Audio.Sound.createAsync(
-            { uri: audioUri },
-            { 
-              shouldPlay: true,
-              isLooping: false,
-            }
-          );
-
-          newSound = (await Promise.race([loadPromise, timeoutPromise])).sound;
-        }
-      } else {
-        // For other reciters, use normal flow
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('Audio loading timeout')), 60000);
-        });
-
-        const loadPromise = Audio.Sound.createAsync(
-          { uri: audioUri },
-          { 
-            shouldPlay: true,
-            isLooping: false,
-          }
-        );
-
-        newSound = (await Promise.race([loadPromise, timeoutPromise])).sound;
+      const newSound = await loadSound(await getAudioUri());
+      try {
+        await newSound.playAsync();
+      } catch (playError) {
+        await newSound.unloadAsync().catch(() => {});
+        throw playError;
       }
 
       setSound(newSound);
@@ -221,13 +169,7 @@ export default function AudioPlayer({ surahNumber, reciterId, onComplete }) {
       });
     } catch (error) {
       console.error('Error playing audio:', error);
-      let errorMessage = 'errors.playAudio';
-      if (reciterId === 'arabic_english_r2') {
-        if (error.message && (error.message.includes('timeout') || error.message.includes('-1003'))) {
-          errorMessage = 'errors.playAudio';
-        }
-      }
-      setError(errorMessage);
+      setError('errors.playAudio');
       setIsPlaying(false);
     } finally {
       setIsLoading(false);

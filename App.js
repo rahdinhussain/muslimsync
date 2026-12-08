@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { View, ActivityIndicator, I18nManager, StyleSheet } from 'react-native';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { loadArabicFonts } from './src/utils/fontLoader';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocaleProvider, useAppLocale } from './src/context/LocaleContext';
 import { tr } from './src/i18n';
 import LanguageScreen from './src/screens/LanguageScreen';
@@ -45,8 +45,8 @@ const tabIcons = {
 };
 
 const navigationStyles = StyleSheet.create({
-  bar: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
-  label: { fontSize: 10, fontWeight: '600', marginTop: 1 },
+  bar: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 5 },
+  label: { fontSize: 10, fontWeight: '600', marginTop: 2, marginHorizontal: 2 },
   icon: { width: 40, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: 13 },
 });
 
@@ -142,6 +142,7 @@ function SettingsStack() {
 function AppContent() {
   const { isDark, colors, themeMode } = useTheme();
   const { isRTL } = useAppLocale();
+  const { bottom, left, right } = useSafeAreaInsets();
   
   return (
     <NavigationContainer
@@ -175,7 +176,14 @@ function AppContent() {
           tabBarLabelStyle: navigationStyles.label,
           tabBarStyle: [
             navigationStyles.bar,
-            { backgroundColor: colors.card, borderTopColor: colors.borderVisible, direction: isRTL ? 'rtl' : 'ltr' },
+            {
+              height: 60 + bottom,
+              paddingBottom: 6 + bottom,
+              paddingHorizontal: 8 + Math.max(left, right),
+              backgroundColor: colors.card,
+              borderTopColor: colors.borderVisible,
+              direction: isRTL ? 'rtl' : 'ltr',
+            },
           ],
           headerShown: false,
         })}

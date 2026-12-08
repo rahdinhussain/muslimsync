@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "د قبلې لوری",
-    "holdYourPhoneFlatAndRotateUntilThe": "موبایل هوار ونیسئ او وڅرخئ، تر څو غشی د پردې پورته خوا ته اشاره وکړي. اوس قبلې ته مخامخ یاست.",
+    "holdYourPhoneFlatAndRotateUntilThe": "موبایل هوار ونیسئ او تر هغې وګرځئ چې غشی د قبلې له نښې سره برابر شي.",
+    "startCompass": "د قطب‌نما د پیل لپاره موبایل هوار ونیسئ او ورو وګرځئ.",
+    "facingQibla": "تاسو قبلې ته مخامخ یاست",
     "updatingLocation": "ځای تازه کول...",
     "refreshLocation": "ځای تازه کړئ",
     "calculatingQiblaDirection": "د قبلې سمت محاسبه...",

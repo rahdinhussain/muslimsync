@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "Qibla Direction",
-    "holdYourPhoneFlatAndRotateUntilThe": "Hold your phone flat and rotate until the arrow points to the top to face the Qibla.",
+    "holdYourPhoneFlatAndRotateUntilThe": "Hold your phone flat and turn until the arrow lines up with the Qibla marker.",
+    "startCompass": "Hold your phone flat and turn slowly to start the compass.",
+    "facingQibla": "Facing the Qibla",
     "updatingLocation": "Updating Location...",
     "refreshLocation": "Refresh Location",
     "calculatingQiblaDirection": "Calculating Qibla direction...",

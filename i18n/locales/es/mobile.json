@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "Dirección de la alquibla",
-    "holdYourPhoneFlatAndRotateUntilThe": "Sostén el teléfono en posición horizontal y gira hasta que la flecha apunte hacia la parte superior de la pantalla para quedar de cara a la alquibla.",
+    "holdYourPhoneFlatAndRotateUntilThe": "Sostén el teléfono en horizontal y gira hasta que la flecha se alinee con la marca de la alquibla.",
+    "startCompass": "Sostén el teléfono en horizontal y gira lentamente para iniciar la brújula.",
+    "facingQibla": "Estás de cara a la alquibla",
     "updatingLocation": "Actualizando ubicación...",
     "refreshLocation": "Actualizar ubicación",
     "calculatingQiblaDirection": "Calculando la dirección Qibla...",

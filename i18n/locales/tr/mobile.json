@@ -216,7 +216,9 @@
   },
   "qibla": {
     "qiblaDirection": "Kıble yönü",
-    "holdYourPhoneFlatAndRotateUntilThe": "Telefonu düz tutun. Ok ekranın üstüne bakana kadar dönün. Bu yöndeyken kıbleye bakıyorsunuz.",
+    "holdYourPhoneFlatAndRotateUntilThe": "Telefonu düz tutun ve ok kıble işaretiyle hizalanana kadar dönün.",
+    "startCompass": "Pusulayı başlatmak için telefonu düz tutup yavaşça dönün.",
+    "facingQibla": "Kıbleye dönüksünüz",
     "updatingLocation": "Konum güncelleniyor…",
     "refreshLocation": "Konumu yenile",
     "calculatingQiblaDirection": "Kıble yönü hesaplanıyor…",
